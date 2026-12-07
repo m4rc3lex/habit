@@ -1,0 +1,95 @@
+import { useRef, useState } from 'react';
+import { Panel } from './Common';
+import { useGame } from '../store/store';
+import type { Settings } from '../store/types';
+
+export function SettingsView() {
+  const settings = useGame((s) => s.settings);
+  const profile = useGame((s) => s.profile);
+  const updateSettings = useGame((s) => s.updateSettings);
+  const setProfileName = useGame((s) => s.setProfileName);
+  const exportData = useGame((s) => s.exportData);
+  const importData = useGame((s) => s.importData);
+  const resetAll = useGame((s) => s.resetAll);
+  const pushToast = useGame((s) => s.pushToast);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [name, setName] = useState(profile.name);
+
+  const download = () => {
+    const blob = new Blob([exportData()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `habit-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    pushToast('💾 Respaldo descargado', 'Guarda ese JSON en un lugar seguro.', 'success');
+  };
+
+  const upload = async (file: File) => {
+    const text = await file.text();
+    const ok = importData(text);
+    pushToast(ok ? '✅ Datos importados' : '❌ Archivo no válido', ok ? 'Tu partida ha sido restaurada.' : 'El JSON no parece un respaldo de Habit.', ok ? 'success' : 'damage');
+  };
+
+  const toggle = (key: keyof Settings, value: Settings[keyof Settings]) => updateSettings({ [key]: value } as Partial<Settings>);
+
+  return (
+    <>
+      <Panel title="Perfil" subtitle="Tu nombre aparece en la barra lateral y en el avatar.">
+        <div className="field" style={{ maxWidth: 340 }}>
+          <label>Nombre del héroe</label>
+          <input value={name} onChange={(e) => setName(e.target.value)} onBlur={() => setProfileName(name)} onKeyDown={(e) => { if (e.key === 'Enter') setProfileName(name); }} />
+        </div>
+      </Panel>
+
+      <Panel title="Apariencia" subtitle="Puedes cambiar de tema cuando quieras; se guarda automáticamente.">
+        <div className="grid two">
+          <button className={`btn ${settings.theme === 'pixel' ? 'magic' : ''}`} onClick={() => toggle('theme', 'pixel')}>👾 Retro pixel-art</button>
+          <button className={`btn ${settings.theme === 'modern' ? 'magic' : ''}`} onClick={() => toggle('theme', 'modern')}>✨ Moderno minimalista</button>
+        </div>
+        <div className="field" style={{ maxWidth: 260, marginTop: 14 }}>
+          <label>Densidad de la interfaz</label>
+          <select value={settings.density} onChange={(e) => toggle('density', e.target.value as Settings['density'])}>
+            <option value="comfortable">Cómoda</option>
+            <option value="compact">Compacta</option>
+          </select>
+        </div>
+      </Panel>
+
+      <Panel title="Sonido y juego" subtitle="Toda la experiencia se ajusta a tus preferencias.">
+        <div className="grid two">
+          <label className="row" style={{ fontSize: 12 }}><input type="checkbox" checked={settings.sound} onChange={(e) => toggle('sound', e.target.checked)} /> Sonidos</label>
+          <label className="row" style={{ fontSize: 12 }}><input type="checkbox" checked={settings.animations} onChange={(e) => toggle('animations', e.target.checked)} /> Animaciones</label>
+          <label className="row" style={{ fontSize: 12 }}><input type="checkbox" checked={settings.showFloats} onChange={(e) => toggle('showFloats', e.target.checked)} /> Números flotantes</label>
+        </div>
+        <div className="field" style={{ maxWidth: 300, marginTop: 12 }}>
+          <label>Volumen ({Math.round(settings.volume * 100)}%)</label>
+          <input type="range" min="0" max="1" step="0.05" value={settings.volume} onChange={(e) => toggle('volume', Number(e.target.value))} />
+        </div>
+        <div className="field" style={{ maxWidth: 300 }}>
+          <label>Hora del reinicio diario ({settings.cronHour}:00)</label>
+          <input type="range" min="0" max="23" step="1" value={settings.cronHour} onChange={(e) => toggle('cronHour', Number(e.target.value))} />
+          <span className="hint">Las diarias se evalúan y se cobra el daño a esta hora.</span>
+        </div>
+      </Panel>
+
+      <Panel title="Datos y respaldos" subtitle="Todo se guarda en el navegador. Exporta un JSON para no perder tu progreso.">
+        <div className="row">
+          <button className="btn primary" onClick={download}>💾 Exportar JSON</button>
+          <button className="btn" onClick={() => fileRef.current?.click()}>📂 Importar JSON</button>
+          <input ref={fileRef} type="file" accept="application/json,.json" style={{ display: 'none' }}
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} />
+          <button className="btn danger" onClick={() => {
+            if (confirm('¿Reiniciar toda la partida? Se borrarán tareas, personaje e historial.')) {
+              if (confirm('Última confirmación: esta acción no se puede deshacer.')) resetAll();
+            }
+          }}>🗑️ Reiniciar partida</button>
+        </div>
+        <div className="hint" style={{ marginTop: 12 }}>
+          Los datos viven en <code>localStorage</code> con la clave <code>habit-state-v1</code>. Si borras los datos del navegador, usa tu respaldo JSON para restaurarlos.
+        </div>
+      </Panel>
+    </>
+  );
+}

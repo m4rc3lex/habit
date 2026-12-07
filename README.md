@@ -1,0 +1,45 @@
+# Habit · Gamifica tu vida
+
+Aplicación web tipo Habitica para uso personal. **Todo se guarda en tu navegador** (`localStorage`): sin cuentas, sin servidor y sin llamadas de red.
+
+## Cómo arrancarla
+
+Necesitas Node.js (probado con Node 26).
+
+```bash
+npm install
+npm run dev
+```
+
+Abre la URL que muestra Vite (por defecto `http://127.0.0.1:5173`).
+
+Para generar la versión estática:
+
+```bash
+npm run build
+npm run preview
+```
+
+El contenido de `dist/` es estático; puedes servirlo con cualquier servidor local (por ejemplo `python3 -m http.server`).
+
+## Funcionalidades
+
+- **Hábitos** con contadores positivo/negativo, daño por malos hábitos, críticos y combo.
+- **Diarias** con repetición semanal o cada X días, checklist, rachas y daño al amanecer si se falla.
+- **Pendientes** con fecha límite, dificultad, etiquetas y recompensa al completarlos.
+- **Recompensas** personalizadas que se compran con oro.
+- **Personaje** con nivel, XP, vida, mana, oro, gemas, combo, escudo y racha de días perfectos.
+- **4 clases** (guerrero, mago, pícaro, clérigo) con 4 habilidades cada una.
+- **Equipo** con bonos y **tienda** de objetos, huevos, pociones y comida.
+- **Mascotas y monturas**: incubar, alimentar y mostrarlas junto al avatar.
+- **Misiones personales** y **logros** con notificaciones.
+- **Estadísticas**: gráficas de XP/vida/oro, mapa de calor y registro de eventos.
+- **Inmersión**: avatar pixelado, números flotantes, sonidos generados con Web Audio y overlay de subida de nivel.
+- **Dos temas**: retro pixel-art y moderno minimalista, con selector en Ajustes.
+- **Respaldos**: exportar e importar todo el estado como JSON.
+
+## Datos y privacidad
+
+El estado se guarda automáticamente en `localStorage` bajo la clave `habit-state-v1`. En **Ajustes → Datos y respaldos** puedes descargar un JSON y restaurarlo más adelante. Si borras los datos del navegador, usa ese respaldo para recuperar tu partida.
+
+El reinicio diario se evalúa a la hora configurable en Ajustes (por defecto, medianoche). Las diarias falladas restan vida una sola vez por día.

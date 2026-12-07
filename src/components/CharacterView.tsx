@@ -1,0 +1,118 @@
+import { Avatar } from './Avatar';
+import { Bar, Panel } from './Common';
+import { useGame, gearBonuses } from '../store/store';
+import { CLASSES, DIFFICULTY, levelProgress, xpToNext } from '../game/constants';
+import { skillsFor } from '../game/skills';
+import { itemById, SLOT_LABELS } from '../game/shop';
+import type { ClassId, GearSlot } from '../store/types';
+import { playSound } from '../utils/audio';
+
+const SLOTS: GearSlot[] = ['head', 'armor', 'shield', 'weapon'];
+
+export function CharacterView() {
+  const profile = useGame((s) => s.profile);
+  const inventory = useGame((s) => s.inventory);
+  const settings = useGame((s) => s.settings);
+  const setClass = useGame((s) => s.setClass);
+  const useSkill = useGame((s) => s.useSkill);
+  const useConsumable = useGame((s) => s.useConsumable);
+  const equipGear = useGame((s) => s.equipGear);
+  const bonuses = gearBonuses(inventory);
+  const skills = skillsFor(profile.class);
+  const sfx = () => playSound('purchase', settings.sound, settings.volume);
+
+  return (
+    <>
+      <div className="grid two">
+        <Panel title={`${profile.name} · Nivel ${profile.level}`} subtitle={CLASSES[profile.class].tagline}>
+          <div className="avatar-stage"><Avatar size={8} /></div>
+          <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <Bar value={profile.hp} max={profile.maxHp} color="var(--danger)" label="❤️ Vida" />
+            <Bar value={profile.mana} max={profile.maxMana} color="var(--mana)" label="💧 Mana" />
+            <Bar value={profile.xp} max={xpToNext(profile.level)} color="var(--accent-2)" label="⭐ Experiencia" right={`${levelProgress(profile.level, profile.xp)}%`} />
+          </div>
+          <div className="stat-grid" style={{ marginTop: 16 }}>
+            <div className="stat-box"><div className="stat-box-label">Oro</div><div className="stat-box-value" style={{ color: 'var(--gold)' }}>{profile.gold}</div></div>
+            <div className="stat-box"><div className="stat-box-label">Gemas</div><div className="stat-box-value">💎 {profile.gems}</div></div>
+            <div className="stat-box"><div className="stat-box-label">Combo</div><div className="stat-box-value">⚡ {profile.combo}</div></div>
+            <div className="stat-box"><div className="stat-box-label">Escudo</div><div className="stat-box-value">🛡️ {profile.shield}</div></div>
+            <div className="stat-box"><div className="stat-box-label">Racha perfecta</div><div className="stat-box-value">🔥 {profile.perfectStreak}</div></div>
+            <div className="stat-box"><div className="stat-box-label">Mejor racha</div><div className="stat-box-value">🏆 {profile.bestPerfectStreak}</div></div>
+          </div>
+        </Panel>
+
+        <Panel title="Clase" subtitle="Cambiar de clase conserva tu progreso y desbloquea otras habilidades.">
+          <div className="grid two" style={{ gap: 8 }}>
+            {(Object.keys(CLASSES) as ClassId[]).map((id) => (
+              <button key={id} className={`btn ${profile.class === id ? 'magic' : ''}`} onClick={() => setClass(id)}>
+                <span>{CLASSES[id].emoji}</span><span>{CLASSES[id].name}</span>
+              </button>
+            ))}
+          </div>
+          <div className="hint" style={{ marginTop: 12 }}>
+            Bonos de equipo: +{bonuses.xp || 0} XP · +{bonuses.gold || 0} oro · +{bonuses.hp || 0} HP · +{bonuses.mana || 0} mana
+          </div>
+          <div className="hint" style={{ marginTop: 12 }}>
+            Dificultades: {(Object.keys(DIFFICULTY) as (keyof typeof DIFFICULTY)[]).map((d) => `${DIFFICULTY[d].label} ${DIFFICULTY[d].xp} XP`).join(' · ')}
+          </div>
+          <div className="row" style={{ marginTop: 14 }}>
+            <button className="btn small" disabled={inventory.healthPotions < 1 || profile.hp >= profile.maxHp}
+              onClick={() => { useConsumable('health'); sfx(); }}>❤️ Poción de vida ({inventory.healthPotions})</button>
+            <button className="btn small" disabled={inventory.manaPotions < 1 || profile.mana >= profile.maxMana}
+              onClick={() => { useConsumable('mana'); sfx(); }}>💙 Poción de mana ({inventory.manaPotions})</button>
+          </div>
+        </Panel>
+      </div>
+
+      <Panel title={`Habilidades de ${CLASSES[profile.class].name}`} subtitle="Cada habilidad consume mana. La mana se recupera con tareas y al amanecer.">
+        <div className="grid three">
+          {skills.map((skill) => (
+            <div key={skill.id} className="skill-card">
+              <div className="row"><span style={{ fontSize: 22 }}>{skill.icon}</span><strong style={{ fontSize: 12 }}>{skill.name}</strong></div>
+              <div className="item-desc">{skill.description}</div>
+              <div className="item-meta">
+                <span className="price">💧 {skill.mana} mana</span>
+                <button className="btn magic small" disabled={profile.mana < skill.mana}
+                  onClick={() => { useSkill(skill.id); playSound('achievement', settings.sound, settings.volume); }}>Usar</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel title="Equipo" subtitle="El equipo se compra en la tienda y mejora tus atributos.">
+        <div className="equip-grid">
+          {SLOTS.map((slot) => {
+            const item = inventory.equipped[slot] ? itemById(inventory.equipped[slot]!) : null;
+            return (
+              <div key={slot} className="equip-slot">
+                <div className="equip-slot-label">{SLOT_LABELS[slot]}</div>
+                <div className="equip-slot-value">{item ? `${item.icon} ${item.name}` : 'Vacío'}</div>
+                {item && <button className="btn small" onClick={() => equipGear(slot, null)}>Retirar</button>}
+              </div>
+            );
+          })}
+        </div>
+        <h3 style={{ marginTop: 18, marginBottom: 10, color: 'var(--muted)' }}>Tu armario</h3>
+        {inventory.gearOwned.length === 0 ? <div className="hint">Aún no tienes equipo. Visita la tienda.</div> : (
+          <div className="grid three">
+            {inventory.gearOwned.map((id) => {
+              const item = itemById(id)!;
+              const equipped = inventory.equipped[item.slot!] === id;
+              return (
+                <div key={id} className="item-card">
+                  <div className="item-icon">{item.icon}</div>
+                  <div className="item-name">{item.name}</div>
+                  <div className="item-desc">{item.description}</div>
+                  <button className={`btn small ${equipped ? 'success' : ''}`} onClick={() => equipGear(item.slot!, equipped ? null : id)}>
+                    {equipped ? 'Equipado' : 'Equipar'}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Panel>
+    </>
+  );
+}

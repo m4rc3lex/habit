@@ -1,0 +1,129 @@
+import { useEffect, useState } from 'react';
+import {
+  BarChart3, CheckSquare, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, User,
+} from 'lucide-react';
+import { useGame } from './store/store';
+import { CLASSES, levelProgress, xpToNext } from './game/constants';
+import type { TaskType } from './store/types';
+import { Bar } from './components/Common';
+import { CharacterView } from './components/CharacterView';
+import { PetsView } from './components/PetsView';
+import { SettingsView } from './components/SettingsView';
+import { ShopView } from './components/ShopView';
+import { StatsView } from './components/StatsView';
+import { DailiesView, HabitsView, RewardsView, TodosView } from './components/TaskViews';
+import { Overlays } from './components/Overlays';
+
+type ViewId = 'tasks' | 'character' | 'shop' | 'pets' | 'stats' | 'settings';
+
+const NAV: { id: ViewId; label: string; icon: typeof CheckSquare }[] = [
+  { id: 'tasks', label: 'Tareas', icon: CheckSquare },
+  { id: 'character', label: 'Personaje', icon: User },
+  { id: 'shop', label: 'Tienda', icon: ShoppingBag },
+  { id: 'pets', label: 'Mascotas', icon: PawPrint },
+  { id: 'stats', label: 'Estadísticas', icon: BarChart3 },
+  { id: 'settings', label: 'Ajustes', icon: SettingsIcon },
+];
+
+const TABS: { id: TaskType; label: string; icon: string }[] = [
+  { id: 'habit', label: 'Hábitos', icon: '🔁' },
+  { id: 'daily', label: 'Diarias', icon: '📆' },
+  { id: 'todo', label: 'Pendientes', icon: '✅' },
+  { id: 'reward', label: 'Recompensas', icon: '🎁' },
+];
+
+const TITLES: Record<ViewId, { title: string; sub: string }> = {
+  tasks: { title: 'Tus tareas', sub: 'Pequeñas acciones, grandes recompensas. Completa tareas para subir de nivel.' },
+  character: { title: 'Tu personaje', sub: 'Equípate, elige una clase y usa tus habilidades para ayudarte en el día a día.' },
+  shop: { title: 'Tienda', sub: 'Gasta tu oro en equipo, huevos, pociones y comida.' },
+  pets: { title: 'Mascotas y monturas', sub: 'Incuba, alimenta y cabalga a tus compañeros.' },
+  stats: { title: 'Estadísticas', sub: 'Mira tu progreso, misiones y logros.' },
+  settings: { title: 'Ajustes', sub: 'Personaliza la experiencia y protege tus datos.' },
+};
+
+export default function App() {
+  const [view, setView] = useState<ViewId>('tasks');
+  const [tab, setTab] = useState<TaskType>('habit');
+  const profile = useGame((s) => s.profile);
+  const tasks = useGame((s) => s.tasks);
+  const theme = useGame((s) => s.settings.theme);
+  const density = useGame((s) => s.settings.density);
+  const runCron = useGame((s) => s.runCron);
+
+  useEffect(() => { runCron(); }, [runCron]);
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+
+  const active = tasks.filter((t) => !t.archived && (t.type === 'todo' ? !t.completed : true)).length;
+  const meta = TITLES[view];
+
+  return (
+    <div className="app" data-density={density}>
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-mark">H</div>
+          <div>
+            <div className="brand-name">HABIT</div>
+            <div className="brand-sub">Gamifica tu vida</div>
+          </div>
+        </div>
+        <nav className="nav">
+          {NAV.map(({ id, label, icon: Icon }) => (
+            <button key={id} className={`nav-item ${view === id ? 'active' : ''}`} onClick={() => setView(id)}>
+              <Icon size={16} /><span>{label}</span>
+            </button>
+          ))}
+        </nav>
+        <div className="side-hero">
+          <div className="side-hero-label">Nivel {profile.level} · {CLASSES[profile.class].name}</div>
+          <div className="side-hero-name">{profile.name}</div>
+          <Bar value={profile.xp} max={xpToNext(profile.level)} color="var(--accent-2)" label="XP" right={`${levelProgress(profile.level, profile.xp)}%`} />
+        </div>
+      </aside>
+
+      <div className="main">
+        <header className="topbar">
+          <div className="topbar-left">
+            <span className="topbar-title">{meta.title}</span>
+            <span className="muted">Nivel {profile.level}</span>
+          </div>
+          <div className="topbar-right">
+            <div className="resource"><span>🪙</span><span className="resource-label">Oro</span><span className="resource-value">{profile.gold}</span></div>
+            <div className="resource"><Gem size={13} /><span className="resource-label">Gemas</span><span className="resource-value">{profile.gems}</span></div>
+            <div className="resource"><span>❤️</span><span className="resource-label">Vida</span><span className="resource-value">{profile.hp}/{profile.maxHp}</span></div>
+            <div className="resource"><span>💧</span><span className="resource-label">Mana</span><span className="resource-value">{profile.mana}/{profile.maxMana}</span></div>
+            <div className="resource"><span>⚡</span><span className="resource-label">Combo</span><span className="resource-value">{profile.combo}</span></div>
+          </div>
+        </header>
+
+        <main className="content">
+          <div className="view-head">
+            <div><h1>{meta.title}</h1><p>{meta.sub}</p></div>
+            {view === 'tasks' && <span className="muted">{active} tareas activas</span>}
+          </div>
+
+          {view === 'tasks' && (
+            <>
+              <div className="tabs">
+                {TABS.map((t) => (
+                  <button key={t.id} className={`tab ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
+                    <span>{t.icon}</span>{t.label}
+                  </button>
+                ))}
+              </div>
+              {tab === 'habit' && <HabitsView />}
+              {tab === 'daily' && <DailiesView />}
+              {tab === 'todo' && <TodosView />}
+              {tab === 'reward' && <RewardsView />}
+            </>
+          )}
+          {view === 'character' && <CharacterView />}
+          {view === 'shop' && <ShopView />}
+          {view === 'pets' && <PetsView />}
+          {view === 'stats' && <StatsView />}
+          {view === 'settings' && <SettingsView />}
+        </main>
+      </div>
+      <Overlays />
+    </div>
+  );
+}
