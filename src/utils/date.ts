@@ -47,7 +47,7 @@ export function isScheduled(task: Task, key: string): boolean {
 export function emptyRepeat(): RepeatRule {
   return {
     monday: true, tuesday: true, wednesday: true, thursday: true,
-    friday: true, saturday: false, sunday: false,
+    friday: true, saturday: true, sunday: true,
   };
 }
 

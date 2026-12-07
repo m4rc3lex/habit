@@ -22,21 +22,21 @@
 }
 
 :root[data-theme='modern'] {
-  --bg: #f3f5fb;
-  --bg-2: #e9edf7;
-  --panel: #ffffff;
-  --panel-2: #f6f8fd;
-  --panel-3: #eef1fa;
-  --text: #1e2340;
-  --muted: #6c7392;
-  --accent: #6b5df5;
-  --accent-2: #9d8bff;
-  --danger: #e2566a;
-  --success: #24b47e;
-  --mana: #3b8bef;
-  --gold: #d69b1d;
-  --border: #e1e6f3;
-  --shadow: 0 10px 30px rgba(37, 45, 90, 0.09);
+  --bg: #0f121c;
+  --bg-2: #161b2b;
+  --panel: #1c2233;
+  --panel-2: #232a3d;
+  --panel-3: #2b3349;
+  --text: #eef1fb;
+  --muted: #9aa4c2;
+  --accent: #7c6cff;
+  --accent-2: #8b7bff;
+  --danger: #ff6b7d;
+  --success: #35d39a;
+  --mana: #59a9ff;
+  --gold: #f3c65c;
+  --border: #313a55;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --radius: 16px;
   --font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: ui-sans-serif, system-ui, sans-serif;
@@ -59,6 +59,21 @@ body {
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+select,
+textarea {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  outline: none;
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent-2); }
+input[type='checkbox'], input[type='range'] { accent-color: var(--accent-2); }
+select option { background: var(--panel); color: var(--text); }
 
 h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: normal; }
 h1 { font-size: clamp(18px, 2.2vw, 26px); }

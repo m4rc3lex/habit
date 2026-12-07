@@ -18,14 +18,23 @@ function HistoryChart({ data }: { data: DailySnapshot[] }) {
   const point = (i: number, value: number, max: number) => {
     const x = pad + (i * (width - pad * 2)) / Math.max(1, data.length - 1);
     const y = height - pad - (value / Math.max(1, max)) * (height - pad * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
+    return { x, y, text: `${x.toFixed(1)},${y.toFixed(1)}` };
   };
   return (
     <div>
       <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 170, background: 'var(--panel-2)', border: '1px solid var(--border)', borderRadius: 'var(--radius)' }}>
-        {data.length < 2 ? <text x={width / 2} y={height / 2} textAnchor="middle" fill="var(--muted)" fontSize="12">Completa tareas para ver tu progreso</text> : series.map((s) => {
+        {data.length === 0 ? <text x={width / 2} y={height / 2} textAnchor="middle" fill="var(--muted)" fontSize="12">Completa tareas para ver tu progreso</text> : series.map((s) => {
           const max = Math.max(1, ...data.map((d) => d[s.key]));
-          return <polyline key={s.key} fill="none" stroke={s.color} strokeWidth="2.5" strokeLinejoin="round" points={data.map((d, i) => point(i, d[s.key], max)).join(' ')} />;
+          if (data.length === 1) {
+            const p = point(0, data[0][s.key], max);
+            return <circle key={s.key} cx={p.x} cy={p.y} r="6" fill={s.color} />;
+          }
+          const pts = data.map((d, i) => point(i, d[s.key], max));
+          const last = pts[pts.length - 1];
+          return <g key={s.key}>
+            <polyline fill="none" stroke={s.color} strokeWidth="2.5" strokeLinejoin="round" points={pts.map((p) => p.text).join(' ')} />
+            <circle cx={last.x} cy={last.y} r="4" fill={s.color} />
+          </g>;
         })}
       </svg>
       <div className="row" style={{ marginTop: 8 }}>
@@ -42,26 +51,60 @@ export function StatsView() {
   const achievements = useGame((s) => s.achievements);
   const logs = useGame((s) => s.logs);
   const settings = useGame((s) => s.settings);
+  const profile = useGame((s) => s.profile);
+  const gym = useGame((s) => s.gym);
   const acceptQuest = useGame((s) => s.acceptQuest);
   const abandonQuest = useGame((s) => s.abandonQuest);
   const [logFilter, setLogFilter] = useState<'all' | 'xp' | 'damage'>('all');
-  const last30 = [...history].sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
   const key = today(settings.cronHour);
+
+  const activity = new Map<string, number>();
+  const bump = (date: string) => activity.set(date, (activity.get(date) || 0) + 1);
+  logs.filter((l) => ['xp', 'damage', 'achievement', 'purchase'].includes(l.kind)).forEach((l) => bump(l.date));
+  tasks.forEach((t) => t.history.filter((h) => h.text !== 'Recompensa comprada').forEach((h) => bump(h.date)));
+  gym.sessions.forEach((s) => bump(s.date));
+
+  const todayLogs = logs.filter((l) => l.date === key);
+  const xpToday = todayLogs.filter((l) => l.kind === 'xp').reduce((n, l) => n + (l.amount || 0), 0);
+  const goldToday = tasks.reduce((n, t) => n + t.history.filter((h) => h.date === key).reduce((m, h) => m + h.gold, 0), 0);
+  const actionsToday = tasks.reduce((n, t) => n + t.history.filter((h) => h.date === key && h.text !== 'Recompensa comprada').length, 0);
+  const completedTotal = tasks.reduce((n, t) => n + (t.type === 'todo' ? (t.completed ? 1 : 0) : t.completedDates.length), 0);
+
+  const last30 = [...history].sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+  const chartData = last30.map((d) => ({ ...d }));
+  const existing = chartData.find((d) => d.date === key);
+  if (existing) {
+    existing.xp = Math.max(existing.xp, xpToday);
+    existing.gold = Math.max(existing.gold, goldToday);
+    existing.hp = profile.hp;
+  } else {
+    chartData.push({ date: key, xp: xpToday, hp: profile.hp, gold: goldToday, completed: actionsToday, perfect: false });
+  }
   const heat = Array.from({ length: 84 }, (_, i) => {
     const date = addDays(key, -(83 - i));
-    const snap = history.find((h) => h.date === date);
-    const level = snap ? Math.min(4, Math.ceil(snap.completed / 2)) : 0;
-    return { date, level, completed: snap?.completed || 0 };
+    const count = activity.get(date) || 0;
+    return { date, level: Math.min(4, Math.ceil(count / 2)), count };
   });
   const shownLogs = logs.filter((l) => logFilter === 'all' || l.kind === logFilter).slice(0, 80);
 
   return (
     <>
+      <Panel title="Resumen en vivo" subtitle="Estos números se actualizan al completar cualquier tarea o sesión.">
+        <div className="stat-grid">
+          <div className="stat-box"><div className="stat-box-label">XP hoy</div><div className="stat-box-value">⭐ {xpToday}</div></div>
+          <div className="stat-box"><div className="stat-box-label">Oro hoy</div><div className="stat-box-value" style={{ color: 'var(--gold)' }}>🪙 {goldToday}</div></div>
+          <div className="stat-box"><div className="stat-box-label">Acciones hoy</div><div className="stat-box-value">✅ {actionsToday}</div></div>
+          <div className="stat-box"><div className="stat-box-label">Tareas completadas</div><div className="stat-box-value">{completedTotal}</div></div>
+          <div className="stat-box"><div className="stat-box-label">Sesiones de gym</div><div className="stat-box-value">🏋️ {gym.sessions.length}</div></div>
+          <div className="stat-box"><div className="stat-box-label">Nivel actual</div><div className="stat-box-value">{profile.level}</div></div>
+        </div>
+      </Panel>
+
       <Panel title="Progreso" subtitle="Evolución de experiencia, vida y oro durante los últimos 30 días.">
-        <HistoryChart data={last30} />
+        <HistoryChart data={chartData} />
         <h3 style={{ marginTop: 20, marginBottom: 10, color: 'var(--muted)' }}>Actividad (últimas 12 semanas)</h3>
         <div className="heatmap">
-          {heat.map((c) => <span key={c.date} className="heat-cell" title={`${prettyDate(c.date)}: ${c.completed} tareas`}
+          {heat.map((c) => <span key={c.date} className="heat-cell" title={`${prettyDate(c.date)}: ${c.count} acciones`}
             style={{ background: c.level === 0 ? 'var(--panel-3)' : `color-mix(in srgb, var(--accent-2) ${c.level * 22}%, var(--panel-3))` }} />)}
         </div>
       </Panel>

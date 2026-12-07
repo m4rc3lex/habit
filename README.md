@@ -34,9 +34,9 @@ El contenido de `dist/` es estático; puedes servirlo con cualquier servidor loc
 - **Mascotas y monturas**: incubar, alimentar y mostrarlas junto al avatar.
 - **Gimnasio** completo: esquema corporal frontal/posterior con 12 zonas coloreadas según su fuerza, rutinas personalizadas con ejercicios por músculo, sesiones con marcado de series, estadísticas musculares, historial y gráficas; incluye logros propios y permite vincular una rutina a una tarea.
 - **Misiones personales** y **logros** con notificaciones.
-- **Estadísticas**: gráficas de XP/vida/oro, mapa de calor y registro de eventos.
+- **Estadísticas**: resumen en vivo (XP, oro y acciones de hoy), gráficas de XP/vida/oro, mapa de calor y registro de eventos.
 - **Inmersión**: avatar pixelado, números flotantes, sonidos generados con Web Audio y overlay de subida de nivel.
-- **Dos temas**: retro pixel-art y moderno minimalista, con selector en Ajustes.
+- **Dos temas oscuros**: retro pixel-art y moderno minimalista, con selector en Ajustes. Ambos usan tonos oscuros para evitar fondos blancos.
 - **Respaldos**: exportar e importar todo el estado como JSON.
 
 ## Datos y privacidad

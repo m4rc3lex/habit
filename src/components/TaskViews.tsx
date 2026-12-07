@@ -197,7 +197,7 @@ export function DailiesView() {
                     {t.notes && <div className="task-notes">{t.notes}</div>}
                     <div className="row" style={{ marginTop: 6 }}>
                       {t.streak > 0 && <span className="streak"><Flame size={12} /> {t.streak} días</span>}
-                      {!scheduled && <span className="muted">No toca hoy</span>}
+                      {scheduled ? <span className="tag" style={{ color: 'var(--success)' }}>Activa hoy</span> : <span className="muted">No toca hoy</span>}
                       {t.everyXDays > 0 && <span className="muted">Cada {t.everyXDays} días</span>}
                       {t.checklist.length > 0 && <span className="muted">{doneSteps}/{t.checklist.length} pasos</span>}
                       {t.tags.map((tag) => <span key={tag} className="tag">#{tag}</span>)}
