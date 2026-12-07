@@ -44,11 +44,17 @@ export function normalizeGym(raw: any): GymState {
   if (!raw || typeof raw !== 'object') return base;
   const muscles = {} as Record<MuscleId, MuscleState>;
   MUSCLE_IDS.forEach((id) => { muscles[id] = { ...base.muscles[id], ...(raw.muscles?.[id] || {}) }; });
+  const fixEntries = (session: any) => session && {
+    ...session,
+    entries: Array.isArray(session.entries)
+      ? session.entries.map((e: any) => ({ ...e, done: e.done ?? (e.setsDone ?? 0) >= (e.sets ?? 0), setsDone: e.setsDone ?? 0 }))
+      : [],
+  };
   return {
     muscles,
     routines: Array.isArray(raw.routines) ? raw.routines : [],
-    sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
-    activeSession: raw.activeSession || null,
+    sessions: Array.isArray(raw.sessions) ? raw.sessions.map(fixEntries) : [],
+    activeSession: raw.activeSession ? fixEntries(raw.activeSession) : null,
     sessionStartedAt: raw.sessionStartedAt || null,
   };
 }

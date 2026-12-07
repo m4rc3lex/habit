@@ -3,7 +3,7 @@ import { makeTask } from './factory';
 import { today } from '../utils/date';
 import { emptyGym, normalizeGym } from '../game/gym';
 
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 export function defaults(): PersistedState {
   const key = today();
@@ -27,6 +27,7 @@ export function defaults(): PersistedState {
       criticalStreak: 0,
       shield: 0,
       goldBuffTasks: 0,
+      xpBoostTasks: 0,
       streakShield: 0,
       critBoost: 0,
       lastCron: key,

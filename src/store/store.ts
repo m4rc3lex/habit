@@ -4,7 +4,7 @@ import type {
   Bonuses,
 } from '../game/shop';
 import { itemById, SETS, SHOP } from '../game/shop';
-import { emptyGym, entryXp, gainMuscleXp, sessionXpByMuscle } from '../game/gym';
+import { emptyGym, entryXp, gainMuscleXp, sessionXpByMuscle, weaknessRanking } from '../game/gym';
 import { DIFFICULTY, xpToNext } from '../game/constants';
 import { SKILLS, type Skill } from '../game/skills';
 import { ACHIEVEMENTS, type Achievement } from '../game/achievements';
@@ -64,6 +64,8 @@ export interface GameState extends RuntimeState {
   deleteRoutine: (id: string) => void;
   startSession: (routineId: string) => void;
   setSetsDone: (exerciseId: string, done: number) => void;
+  setExerciseDone: (exerciseId: string, done: boolean) => void;
+  completeAllExercises: () => void;
   finishSession: (note?: string) => void;
   cancelSession: () => void;
   setClass: (id: ClassId) => void;
@@ -281,7 +283,8 @@ export const useGame = create<GameState>()(
         const base = DIFFICULTY[task.difficulty];
         const comboMult = positive ? 1 + Math.min(s.profile.combo, 10) * 0.05 : 1;
         const crit = positive && (s.profile.critBoost > 0 || (task.up + 1) % 7 === 0);
-        const gainedXp = positive ? Math.round(base.xp * comboMult * (crit ? 2 : 1)) : 0;
+        const boosted = positive && s.profile.xpBoostTasks > 0;
+        const gainedXp = positive ? Math.round(base.xp * comboMult * (crit ? 2 : 1) * (boosted ? 2 : 1)) : 0;
         const gainedGold = positive ? Math.round(base.gold * comboMult) : 0;
         let p = s.profile;
         let xpResult = { profile: p, gained: 0, levelUps: 0 };
@@ -294,6 +297,7 @@ export const useGame = create<GameState>()(
             combo: p.combo + 1,
             criticalStreak: crit ? p.criticalStreak + 1 : 0,
             critBoost: crit && s.profile.critBoost > 0 ? s.profile.critBoost - 1 : p.critBoost,
+            xpBoostTasks: boosted ? s.profile.xpBoostTasks - 1 : p.xpBoostTasks,
           };
           p = restoreMana(p, 2);
           if (p.combo > p.bestCombo) p.bestCombo = p.combo;
@@ -355,10 +359,11 @@ export const useGame = create<GameState>()(
         const b = gearBonuses(s.inventory);
         const base = DIFFICULTY[task.difficulty];
         const comboMult = 1 + Math.min(s.profile.combo, 10) * 0.05;
-        const gainedXp = Math.round(base.xp * comboMult);
+        const boosted = s.profile.xpBoostTasks > 0;
+        const gainedXp = Math.round(base.xp * comboMult * (boosted ? 2 : 1));
         const gainedGold = Math.round(base.gold * comboMult);
         let p = applyXp(s.profile, gainedXp + b.xp).profile;
-        p = { ...p, gold: p.gold + gainedGold + b.gold, combo: p.combo + 1 };
+        p = { ...p, gold: p.gold + gainedGold + b.gold, combo: p.combo + 1, xpBoostTasks: boosted ? s.profile.xpBoostTasks - 1 : p.xpBoostTasks };
         p = restoreMana(p, 5);
         if (p.combo > p.bestCombo) p.bestCombo = p.combo;
         const yesterday = addDays(date, -1);
@@ -423,10 +428,11 @@ export const useGame = create<GameState>()(
         const date = today(s.settings.cronHour);
         const b = gearBonuses(s.inventory);
         const base = DIFFICULTY[task.difficulty];
-        const gainedXp = base.xp + b.xp;
+        const boosted = s.profile.xpBoostTasks > 0;
+        const gainedXp = (base.xp + b.xp) * (boosted ? 2 : 1);
         const gainedGold = base.gold + b.gold;
         let p = applyXp(s.profile, gainedXp).profile;
-        p = { ...p, gold: p.gold + gainedGold, combo: p.combo + 1 };
+        p = { ...p, gold: p.gold + gainedGold, combo: p.combo + 1, xpBoostTasks: boosted ? s.profile.xpBoostTasks - 1 : p.xpBoostTasks };
         p = restoreMana(p, 1);
         if (p.combo > p.bestCombo) p.bestCombo = p.combo;
         const tasks = s.tasks.map((t) => t.id === id
@@ -652,6 +658,7 @@ export const useGame = create<GameState>()(
         if (count < 1) return { toasts: [...s.toasts, toast('Sin consumibles', 'Compra uno en la tienda.', 'damage')] };
         const item = SHOP.find((i) => i.kind === 'consumable' && i.key === key);
         let p: Profile = { ...s.profile };
+        let gym = s.gym;
         let message = '';
         let questProgress = 0;
         switch (key) {
@@ -678,6 +685,24 @@ export const useGame = create<GameState>()(
             p = { ...p, critBoost: p.critBoost + 3 }; message = '3 críticos listos'; break;
           case 'questSkip':
             questProgress = 2; message = 'Misión avanzada 2 pasos'; break;
+          case 'healthMega':
+            if (p.hp >= p.maxHp) return {};
+            p = heal(p, 80); message = '+80 HP'; break;
+          case 'manaMega':
+            if (p.mana >= p.maxMana) return {};
+            p = restoreMana(p, 80); message = '+80 mana'; break;
+          case 'xpBoost':
+            p = { ...p, xpBoostTasks: p.xpBoostTasks + 5 }; message = 'Doble XP en 5 tareas'; break;
+          case 'goldBoost':
+            p = { ...p, goldBuffTasks: p.goldBuffTasks + 5 }; message = 'Doble oro en 5 tareas'; break;
+          case 'damageShield':
+            p = { ...p, shield: p.shield + 25 }; message = '+25 de escudo'; break;
+          case 'gymTicket': {
+            const weakest = weaknessRanking(s.gym, today(s.settings.cronHour))[0];
+            gym = { ...s.gym, muscles: { ...s.gym.muscles, [weakest.id]: gainMuscleXp(s.gym.muscles[weakest.id], 60, 60, today(s.settings.cronHour)) } };
+            message = `+60 XP muscular en ${weakest.name}`;
+            break;
+          }
           default:
             return {};
         }
@@ -689,7 +714,7 @@ export const useGame = create<GameState>()(
         const inv: Inventory = { ...s.inventory, consumables: { ...s.inventory.consumables, [key]: count - 1 } };
         const date = today(s.settings.cronHour);
         const logs = addLogs(s.logs, [logEntry('purchase', `Usó: ${item?.name || key}`, date)]);
-        const next: PersistedState = { ...s, profile: p, inventory: inv, logs, quests: q.quests };
+        const next: PersistedState = { ...s, profile: p, inventory: inv, logs, quests: q.quests, gym };
         const fin = finalize(next, s);
         const toasts: Toast[] = [...s.toasts, toast(`✨ ${item?.name || 'Consumible'}`, message, 'success'), ...fin.toasts];
         q.finished.forEach((fq) => toasts.push(toast('🎯 Misión cumplida', fq.title, 'success')));
@@ -698,6 +723,7 @@ export const useGame = create<GameState>()(
           inventory: inv,
           logs: fin.logs,
           quests: q.quests,
+          gym,
           achievements: fin.achievements,
           toasts: toasts.slice(-8),
         };
@@ -793,7 +819,7 @@ export const useGame = create<GameState>()(
           duration: 0,
           entries: routine.exercises.map((e) => ({
             exerciseId: e.id, name: e.name, muscle: e.muscle,
-            sets: e.sets, setsDone: 0, reps: e.reps, weight: e.weight,
+            sets: e.sets, setsDone: 0, done: false, reps: e.reps, weight: e.weight,
           })),
           xpByMuscle: {},
           totalXp: 0,
@@ -815,30 +841,63 @@ export const useGame = create<GameState>()(
             activeSession: {
               ...active,
               entries: active.entries.map((e) => (e.exerciseId === exerciseId
-                ? { ...e, setsDone: Math.max(0, Math.min(e.sets, done)) }
+                ? { ...e, setsDone: Math.max(0, Math.min(e.sets, done)), done: done >= e.sets }
                 : e)),
             },
           },
         };
       }),
 
+      setExerciseDone: (exerciseId, done) => set((s) => {
+        const active = s.gym.activeSession;
+        if (!active) return {};
+        return {
+          gym: {
+            ...s.gym,
+            activeSession: {
+              ...active,
+              entries: active.entries.map((e) => (e.exerciseId === exerciseId
+                ? { ...e, done, setsDone: done ? e.sets : 0 }
+                : e)),
+            },
+          },
+        };
+      }),
+
+      completeAllExercises: () => set((s) => {
+        const active = s.gym.activeSession;
+        if (!active) return {};
+        return {
+          gym: {
+            ...s.gym,
+            activeSession: {
+              ...active,
+              entries: active.entries.map((e) => ({ ...e, done: true, setsDone: e.sets })),
+            },
+          },
+          toasts: [...s.toasts, toast('✔ Todo marcado', 'Todos los ejercicios se han dado por completados.', 'success')],
+        };
+      }),
+
       finishSession: (note = '') => set((s) => {
         const active = s.gym.activeSession;
         if (!active) return {};
-        if (active.entries.some((e) => e.setsDone < e.sets)) {
-          return { toasts: [...s.toasts, toast('Faltan series', 'Marca todas las series antes de terminar.', 'damage')] };
-        }
+        const anyChecked = active.entries.some((e) => e.done);
+        const scoredEntries = anyChecked
+          ? active.entries.filter((e) => e.done).map((e) => ({ ...e, setsDone: e.sets }))
+          : active.entries.map((e) => ({ ...e, setsDone: e.sets }));
+        const entries = active.entries.map((e) => ({ ...e, done: true, setsDone: e.sets }));
         const date = today(s.settings.cronHour);
-        const xpByMuscle = sessionXpByMuscle(active.entries);
+        const xpByMuscle = sessionXpByMuscle(scoredEntries);
         const muscles = { ...s.gym.muscles };
         Object.entries(xpByMuscle).forEach(([id, xp]) => {
           const mid = id as MuscleId;
-          const volume = active.entries.filter((e) => e.muscle === mid).reduce((n, e) => n + e.sets * e.reps, 0);
+          const volume = scoredEntries.filter((e) => e.muscle === mid).reduce((n, e) => n + e.sets * e.reps, 0);
           muscles[mid] = gainMuscleXp(muscles[mid], xp || 0, volume, date);
         });
         const totalXp = Object.values(xpByMuscle).reduce((n, v) => n + (v || 0), 0);
         const duration = s.gym.sessionStartedAt ? Math.max(1, Math.round((Date.now() - s.gym.sessionStartedAt) / 60000)) : 0;
-        const session: GymSession = { ...active, xpByMuscle, totalXp, note, duration, completedAt: Date.now() };
+        const session: GymSession = { ...active, entries, xpByMuscle, totalXp, note, duration, completedAt: Date.now() };
         const gym = { ...s.gym, muscles, sessions: [...s.gym.sessions, session], activeSession: null, sessionStartedAt: null };
         const b = gearBonuses(s.inventory);
         const gameXp = Math.max(1, Math.round(totalXp / 2));

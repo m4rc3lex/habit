@@ -36,6 +36,10 @@ export const SETS: GearSet[] = [
   { id: 'set_dragon', name: 'Conjunto del dragón', items: ['g_head_3', 'g_armor_3', 'g_weapon_6', 'g_shield_2'], bonus: { xp: 10, gold: 10 } },
   { id: 'set_apprentice', name: 'Conjunto del aprendiz', items: ['g_head_1', 'g_armor_1', 'g_weapon_1', 'g_shield_1'], bonus: { xp: 5, mana: 5 } },
   { id: 'set_void', name: 'Conjunto del vacío', items: ['g_head_4', 'g_armor_4', 'g_weapon_7', 'g_shield_3'], bonus: { xp: 20, gold: 15, mana: 10 } },
+  { id: 'set_guardian', name: 'Conjunto del guardián', items: ['g_head_5', 'g_armor_5', 'g_shield_4', 'g_weapon_16'], bonus: { xp: 25, hp: 40, mana: 20 } },
+  { id: 'set_shadow', name: 'Conjunto de la sombra', items: ['g_head_2', 'g_armor_2', 'g_shield_2', 'g_weapon_10'], bonus: { xp: 12, gold: 25 } },
+  { id: 'set_healer', name: 'Conjunto del sanador', items: ['g_head_3', 'g_armor_2', 'g_shield_2', 'g_weapon_11'], bonus: { hp: 30, mana: 25 } },
+  { id: 'set_titan', name: 'Conjunto del titán', items: ['g_head_2', 'g_armor_5', 'g_shield_4', 'g_weapon_9'], bonus: { xp: 18, hp: 35 } },
 ];
 
 export const RARITY_LABELS: Record<Rarity, string> = {
@@ -125,6 +129,46 @@ export const SHOP: ShopItem[] = [
   { id: 'consumable_revive', name: 'Revivir', kind: 'consumable', key: 'revive', price: 70, rarity: 'rare', icon: '💫', description: 'Restaura toda la vida.' },
   { id: 'consumable_crit', name: 'Dado de la suerte', kind: 'consumable', key: 'critBoost', price: 110, rarity: 'epic', icon: '🎲', description: 'Tus próximos 3 hábitos serán críticos.' },
   { id: 'consumable_quest', name: 'Pase de misión', kind: 'consumable', key: 'questSkip', price: 150, rarity: 'legendary', icon: '🎟️', description: 'Avanza 2 pasos tu misión activa.' },
+
+  // ---- Tier 5: equipo legendario ----
+  { id: 'g_head_5', name: 'Corona celestial', kind: 'gear', slot: 'head', price: 2600, level: 30, rarity: 'legendary', icon: '👑', description: '+25 XP, +30 HP, +20 mana · Guardián', bonuses: { xp: 25, hp: 30, mana: 20 }, set: 'set_guardian' },
+  { id: 'g_armor_5', name: 'Armadura titánica', kind: 'gear', slot: 'armor', price: 2800, level: 30, rarity: 'legendary', icon: '🛡️', description: '+45 HP, +15 XP · Titán', bonuses: { hp: 45, xp: 15 }, set: 'set_titan' },
+  { id: 'g_shield_4', name: 'Aegis celestial', kind: 'gear', slot: 'shield', price: 2400, level: 30, rarity: 'legendary', icon: '🔰', description: '+40 HP, +15 mana · Guardián', bonuses: { hp: 40, mana: 15 }, set: 'set_guardian' },
+  { id: 'g_weapon_12', name: 'Espada celestial', kind: 'gear', slot: 'weapon', price: 2700, level: 30, class: 'warrior', rarity: 'legendary', icon: '⚔️', description: '+35 XP', bonuses: { xp: 35 } },
+  { id: 'g_weapon_13', name: 'Bastón del cosmos', kind: 'gear', slot: 'weapon', price: 2700, level: 30, class: 'mage', rarity: 'legendary', icon: '🌟', description: '+25 XP, +25 mana', bonuses: { xp: 25, mana: 25 } },
+  { id: 'g_weapon_14', name: 'Daga espectral', kind: 'gear', slot: 'weapon', price: 2700, level: 30, class: 'rogue', rarity: 'legendary', icon: '🗡️', description: '+20 XP, +30 oro', bonuses: { xp: 20, gold: 30 } },
+  { id: 'g_weapon_15', name: 'Cayado divino', kind: 'gear', slot: 'weapon', price: 2700, level: 30, class: 'cleric', rarity: 'legendary', icon: '🔆', description: '+20 XP, +30 mana', bonuses: { xp: 20, mana: 30 } },
+  { id: 'g_weapon_16', name: 'Espada del crepúsculo', kind: 'gear', slot: 'weapon', price: 3200, level: 35, rarity: 'legendary', icon: '🌅', description: '+40 XP, +20 oro · Guardián', bonuses: { xp: 40, gold: 20 }, set: 'set_guardian' },
+
+  // ---- Más huevos ----
+  { id: 'egg_lion', name: 'Huevo de león', kind: 'egg', key: 'lion', price: 220, rarity: 'rare', icon: '🥚', description: 'Incuba un león.' },
+  { id: 'egg_bear', name: 'Huevo de oso', kind: 'egg', key: 'bear', price: 220, rarity: 'rare', icon: '🥚', description: 'Incuba un oso.' },
+  { id: 'egg_rabbit', name: 'Huevo de conejo', kind: 'egg', key: 'rabbit', price: 100, rarity: 'common', icon: '🥚', description: 'Incuba un conejo.' },
+  { id: 'egg_penguin', name: 'Huevo de pingüino', kind: 'egg', key: 'penguin', price: 170, rarity: 'rare', icon: '🥚', description: 'Incuba un pingüino.' },
+  { id: 'egg_dolphin', name: 'Huevo de delfín', kind: 'egg', key: 'dolphin', price: 240, rarity: 'epic', icon: '🥚', description: 'Incuba un delfín.' },
+  { id: 'egg_snake', name: 'Huevo de serpiente', kind: 'egg', key: 'snake', price: 160, rarity: 'rare', icon: '🥚', description: 'Incuba una serpiente.' },
+  { id: 'egg_iceDragon', name: 'Huevo de dragón de hielo', kind: 'egg', key: 'iceDragon', price: 350, rarity: 'epic', icon: '🥚', description: 'Incuba un dragón de hielo.' },
+  { id: 'egg_deer', name: 'Huevo de ciervo', kind: 'egg', key: 'deer', price: 180, rarity: 'rare', icon: '🥚', description: 'Incuba un ciervo.' },
+
+  // ---- Más pociones ----
+  { id: 'pot_orange', name: 'Poción naranja', kind: 'hatchingPotion', key: 'orange', price: 60, rarity: 'common', icon: '🍊', description: 'Cría una mascota naranja.' },
+  { id: 'pot_cyan', name: 'Poción cian', kind: 'hatchingPotion', key: 'cyan', price: 70, rarity: 'rare', icon: '💠', description: 'Cría una mascota cian.' },
+  { id: 'pot_silver', name: 'Poción plateada', kind: 'hatchingPotion', key: 'silver', price: 110, rarity: 'epic', icon: '🥈', description: 'Cría una mascota plateada.' },
+  { id: 'pot_rainbow', name: 'Poción arcoíris', kind: 'hatchingPotion', key: 'rainbow', price: 250, rarity: 'legendary', icon: '🌈', description: 'Cría una mascota legendaria.' },
+
+  // ---- Más comida ----
+  { id: 'food_carrot', name: 'Zanahoria', kind: 'food', key: 'carrot', price: 16, rarity: 'common', icon: '🥕', description: '+2 de alimentación.' },
+  { id: 'food_cheese', name: 'Queso', kind: 'food', key: 'cheese', price: 25, rarity: 'rare', icon: '🧀', description: '+3 de alimentación.' },
+  { id: 'food_cookie', name: 'Galleta', kind: 'food', key: 'cookie', price: 30, rarity: 'rare', icon: '🍪', description: '+4 de alimentación.' },
+  { id: 'food_salad', name: 'Ensalada', kind: 'food', key: 'salad', price: 18, rarity: 'common', icon: '🥗', description: '+2 de alimentación.' },
+
+  // ---- Más consumibles ----
+  { id: 'consumable_health_mega', name: 'Gran poción de vida', kind: 'consumable', key: 'healthMega', price: 60, rarity: 'rare', icon: '❤️‍🔥', description: 'Restaura 80 HP.' },
+  { id: 'consumable_mana_mega', name: 'Gran poción de mana', kind: 'consumable', key: 'manaMega', price: 60, rarity: 'rare', icon: '💙', description: 'Restaura 80 mana.' },
+  { id: 'consumable_xp_boost', name: 'Esencia de experiencia', kind: 'consumable', key: 'xpBoost', price: 130, rarity: 'epic', icon: '⚡', description: 'Duplica el XP de tus próximas 5 tareas.' },
+  { id: 'consumable_gold_boost', name: 'Dedo de oro', kind: 'consumable', key: 'goldBoost', price: 120, rarity: 'epic', icon: '🪙', description: 'Duplica el oro de tus próximas 5 tareas.' },
+  { id: 'consumable_damage_shield', name: 'Escudo protector', kind: 'consumable', key: 'damageShield', price: 90, rarity: 'rare', icon: '🛡️', description: '+25 de escudo.' },
+  { id: 'consumable_gym_ticket', name: 'Boleto de gimnasio', kind: 'consumable', key: 'gymTicket', price: 140, rarity: 'epic', icon: '🏋️', description: '+60 XP al músculo más débil.' },
 ];
 
 export const itemById = (id: string) => SHOP.find((i) => i.id === id);

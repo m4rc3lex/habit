@@ -1,8 +1,7 @@
 import { useGame } from '../store/store';
 import { CLASSES } from '../game/constants';
 import { itemById } from '../game/shop';
-import { petName } from '../game/pets';
-import { MOUNTS } from '../game/pets';
+import { EGG_EMOJI, MOUNTS, petName } from '../game/pets';
 
 const SPRITE = [
   '....oooooo......',
@@ -74,7 +73,7 @@ export function Avatar({ size = 8 }: { size?: number }) {
               : null;
           }))}
         </svg>
-        {pet && <span className="avatar-pet" style={{ position: 'absolute', right: -size * 1.5, bottom: -size * 0.5 }} title={petName(pet.egg, pet.potion)}>🐾</span>}
+        {pet && <span className="avatar-pet" style={{ position: 'absolute', right: -size * 1.5, bottom: -size * 0.5 }} title={petName(pet.egg, pet.potion)}>{EGG_EMOJI[pet.egg] || '🐾'}</span>}
       </div>
       {weapon && <span style={{ fontSize: size * 2.2 }}>{weapon.icon}</span>}
     </div>

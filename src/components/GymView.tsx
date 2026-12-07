@@ -185,7 +185,8 @@ export function GymView() {
   const tasks = useGame((s) => s.tasks);
   const settings = useGame((s) => s.settings);
   const startSession = useGame((s) => s.startSession);
-  const setSetsDone = useGame((s) => s.setSetsDone);
+  const setExerciseDone = useGame((s) => s.setExerciseDone);
+  const completeAllExercises = useGame((s) => s.completeAllExercises);
   const finishSession = useGame((s) => s.finishSession);
   const cancelSession = useGame((s) => s.cancelSession);
   const deleteRoutine = useGame((s) => s.deleteRoutine);
@@ -200,7 +201,7 @@ export function GymView() {
   const weak = weaknessRanking(gym, date).slice(0, 3);
   const sfx = (type: Parameters<typeof playSound>[0]) => playSound(type, settings.sound, settings.volume);
   const active = gym.activeSession;
-  const canFinish = Boolean(active && active.entries.every((e) => e.setsDone >= e.sets));
+  const doneCount = active?.entries.filter((e) => e.done).length || 0;
 
   return (
     <>
@@ -270,6 +271,8 @@ export function GymView() {
               <div className="row" style={{ marginBottom: 14 }}>
                 <strong>{active.routineName}</strong>
                 <span className="muted">{prettyDate(active.date)}</span>
+                <span className="muted">{doneCount}/{active.entries.length} ejercicios</span>
+                <button className="btn success small" onClick={() => { completeAllExercises(); sfx('complete'); }}><Check size={13} /> Completar todo</button>
               </div>
               <div className="task-list">
                 {active.entries.map((e) => (
@@ -277,21 +280,17 @@ export function GymView() {
                     <span style={{ fontSize: 22 }}>💪</span>
                     <div className="task-main">
                       <div className="task-title">{e.name}</div>
-                      <div className="muted">{MUSCLE_NAMES[e.muscle]} · {e.reps} reps · {e.weight} kg</div>
-                      <div className="row" style={{ marginTop: 8 }}>
-                        {Array.from({ length: e.sets }, (_, i) => i + 1).map((n) => (
-                          <button key={n} className={`btn small ${n <= e.setsDone ? 'success' : ''}`}
-                            onClick={() => setSetsDone(e.exerciseId, n <= e.setsDone ? n - 1 : n)}>{n <= e.setsDone ? <Check size={12} /> : n}</button>
-                        ))}
-                      </div>
+                      <div className="muted">{MUSCLE_NAMES[e.muscle]} · {e.sets} series × {e.reps} reps · {e.weight} kg</div>
                     </div>
-                    <span className="muted">{e.setsDone}/{e.sets} series</span>
+                    <button className={`btn small ${e.done ? 'success' : ''}`} onClick={() => setExerciseDone(e.exerciseId, !e.done)}>
+                      {e.done ? <Check size={13} /> : null} {e.done ? 'Hecho' : 'Marcar hecho'}
+                    </button>
                   </div>
                 ))}
               </div>
               <div className="field" style={{ maxWidth: 400, marginTop: 16 }}><label>Nota de la sesión</label><input value={note} onChange={(ev) => setNote(ev.target.value)} placeholder="¿Cómo te fue?" /></div>
               <div className="row" style={{ marginTop: 12 }}>
-                <button className="btn primary" disabled={!canFinish} onClick={() => { finishSession(note); setNote(''); sfx('levelup'); }}>Finalizar sesión</button>
+                <button className="btn primary" onClick={() => { finishSession(note); setNote(''); sfx('levelup'); }}>Finalizar sesión</button>
                 <button className="btn danger" onClick={cancelSession}>Cancelar</button>
               </div>
             </>

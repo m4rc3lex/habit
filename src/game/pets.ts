@@ -9,6 +9,14 @@ export const EGG_NAMES: Record<string, string> = {
   turtle: 'Tortuga',
   owl: 'Búho',
   cat: 'Gato',
+  lion: 'León',
+  bear: 'Oso',
+  rabbit: 'Conejo',
+  penguin: 'Pingüino',
+  dolphin: 'Delfín',
+  snake: 'Serpiente',
+  iceDragon: 'Dragón de hielo',
+  deer: 'Ciervo',
 };
 
 export const POTION_NAMES: Record<string, string> = {
@@ -20,6 +28,9 @@ export const POTION_NAMES: Record<string, string> = {
   gold: 'Dorada',
   purple: 'Violeta',
   white: 'Plateada',
+  orange: 'Naranja',
+  cyan: 'Cian',
+  rainbow: 'Arcoíris',
 };
 
 export const POTION_COLORS: Record<string, string> = {
@@ -31,6 +42,9 @@ export const POTION_COLORS: Record<string, string> = {
   gold: '#f5c542',
   purple: '#b06bff',
   white: '#e8eefc',
+  orange: '#ff9f43',
+  cyan: '#4fd1c5',
+  rainbow: 'linear-gradient(90deg,#ff5f6d,#ffc371,#4fd1c5,#8b6cff)',
 };
 
 export const FOOD_VALUE: Record<string, number> = {
@@ -42,6 +56,10 @@ export const FOOD_VALUE: Record<string, number> = {
   fruit: 1,
   protein: 4,
   cake: 5,
+  carrot: 2,
+  cheese: 3,
+  cookie: 4,
+  salad: 2,
 };
 
 export const FOOD_NAMES: Record<string, string> = {
@@ -53,6 +71,10 @@ export const FOOD_NAMES: Record<string, string> = {
   fruit: 'Fruta',
   protein: 'Barrita proteica',
   cake: 'Pastel real',
+  carrot: 'Zanahoria',
+  cheese: 'Queso',
+  cookie: 'Galleta',
+  salad: 'Ensalada',
 };
 
 export function petName(egg: string, potion: string): string {
@@ -72,4 +94,18 @@ export const MOUNTS: { id: string; egg: string; name: string; icon: string }[] =
   { id: 'mount_turtle', egg: 'turtle', name: 'Tortuga', icon: '🐢' },
   { id: 'mount_owl', egg: 'owl', name: 'Búho', icon: '🦉' },
   { id: 'mount_cat', egg: 'cat', name: 'Gato', icon: '🐈' },
+  { id: 'mount_lion', egg: 'lion', name: 'León', icon: '🦁' },
+  { id: 'mount_bear', egg: 'bear', name: 'Oso', icon: '🐻' },
+  { id: 'mount_rabbit', egg: 'rabbit', name: 'Conejo', icon: '🐇' },
+  { id: 'mount_penguin', egg: 'penguin', name: 'Pingüino', icon: '🐧' },
+  { id: 'mount_dolphin', egg: 'dolphin', name: 'Delfín', icon: '🐬' },
+  { id: 'mount_snake', egg: 'snake', name: 'Serpiente', icon: '🐍' },
+  { id: 'mount_iceDragon', egg: 'iceDragon', name: 'Dragón de hielo', icon: '🐲' },
+  { id: 'mount_deer', egg: 'deer', name: 'Ciervo', icon: '🦌' },
 ];
+
+export const EGG_EMOJI: Record<string, string> = {
+  dragon: '🐉', phoenix: '🔥', wolf: '🐺', fox: '🦊', unicorn: '🦄', slime: '🟢',
+  tiger: '🐯', turtle: '🐢', owl: '🦉', cat: '🐈', lion: '🦁', bear: '🐻',
+  rabbit: '🐇', penguin: '🐧', dolphin: '🐬', snake: '🐍', iceDragon: '🐲', deer: '🦌',
+};

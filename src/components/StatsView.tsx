@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Bar, Panel } from './Common';
 import { useGame } from '../store/store';
-import { ACHIEVEMENTS } from '../game/achievements';
+import { ACHIEVEMENTS, CATEGORY_LABELS, type AchievementCategory } from '../game/achievements';
 import { QUEST_TEMPLATES } from '../game/quests';
 import { addDays, prettyDate, today } from '../utils/date';
-import type { DailySnapshot } from '../store/types';
+import type { DailySnapshot, PersistedState } from '../store/types';
 
 function HistoryChart({ data }: { data: DailySnapshot[] }) {
   const width = 640;
@@ -53,9 +53,11 @@ export function StatsView() {
   const settings = useGame((s) => s.settings);
   const profile = useGame((s) => s.profile);
   const gym = useGame((s) => s.gym);
+  const inventory = useGame((s) => s.inventory);
   const acceptQuest = useGame((s) => s.acceptQuest);
   const abandonQuest = useGame((s) => s.abandonQuest);
   const [logFilter, setLogFilter] = useState<'all' | 'xp' | 'damage'>('all');
+  const [achCategory, setAchCategory] = useState<AchievementCategory | 'all'>('all');
   const key = today(settings.cronHour);
 
   const activity = new Map<string, number>();
@@ -86,6 +88,7 @@ export function StatsView() {
     return { date, level: Math.min(4, Math.ceil(count / 2)), count };
   });
   const shownLogs = logs.filter((l) => logFilter === 'all' || l.kind === logFilter).slice(0, 80);
+  const snapshot = { version: 3, profile, tasks, inventory, history, logs, quests, achievements, settings, gym } as PersistedState;
 
   return (
     <>
@@ -144,15 +147,26 @@ export function StatsView() {
       </Panel>
 
       <div className="grid two">
-        <Panel title="Logros" subtitle={`${achievements.length} de ${ACHIEVEMENTS.length} desbloqueados.`}>
+        <Panel title="Logros" subtitle={`${achievements.length} de ${ACHIEVEMENTS.length} desbloqueados.`}
+          actions={<div className="tabs" style={{ marginBottom: 0 }}>
+            <button className={`tab ${achCategory === 'all' ? 'active' : ''}`} onClick={() => setAchCategory('all')}>Todos</button>
+            {(Object.keys(CATEGORY_LABELS) as AchievementCategory[]).map((c) => (
+              <button key={c} className={`tab ${achCategory === c ? 'active' : ''}`} onClick={() => setAchCategory(c)}>{CATEGORY_LABELS[c]}</button>
+            ))}
+          </div>}>
           <div className="grid three" style={{ gap: 8 }}>
-            {ACHIEVEMENTS.map((a) => {
+            {ACHIEVEMENTS.filter((a) => achCategory === 'all' || a.category === achCategory).map((a) => {
               const unlocked = achievements.includes(a.id);
+              const p = a.progress?.(snapshot);
               return (
-                <div key={a.id} className="item-card" style={{ opacity: unlocked ? 1 : 0.45 }}>
-                  <div className="item-icon">{unlocked ? a.icon : '🔒'}</div>
+                <div key={a.id} className="item-card" style={{ opacity: unlocked ? 1 : 0.6, borderColor: unlocked ? 'var(--gold)' : undefined }}>
+                  <div className="row" style={{ justifyContent: 'space-between' }}>
+                    <div className="item-icon">{unlocked ? a.icon : '🔒'}</div>
+                    <span className="tag">{CATEGORY_LABELS[a.category]}</span>
+                  </div>
                   <div className="item-name">{a.name}</div>
                   <div className="item-desc">{a.description}</div>
+                  {p && !unlocked && <Bar value={p.current} max={p.target} color="var(--accent-2)" right={`${p.current}/${p.target}`} />}
                 </div>
               );
             })}

@@ -43,6 +43,7 @@ export interface GymSessionEntry {
   muscle: MuscleId;
   sets: number;
   setsDone: number;
+  done: boolean;
   reps: number;
   weight: number;
 }
@@ -135,6 +136,7 @@ export interface Profile {
   criticalStreak: number;
   shield: number;
   goldBuffTasks: number;
+  xpBoostTasks: number;
   streakShield: number;
   critBoost: number;
   lastCron: string;
