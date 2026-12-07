@@ -5,6 +5,10 @@ export const EGG_NAMES: Record<string, string> = {
   fox: 'Zorro',
   unicorn: 'Unicornio',
   slime: 'Slime',
+  tiger: 'Tigre',
+  turtle: 'Tortuga',
+  owl: 'Búho',
+  cat: 'Gato',
 };
 
 export const POTION_NAMES: Record<string, string> = {
@@ -14,6 +18,8 @@ export const POTION_NAMES: Record<string, string> = {
   blue: 'Azul',
   green: 'Verde',
   gold: 'Dorada',
+  purple: 'Violeta',
+  white: 'Plateada',
 };
 
 export const POTION_COLORS: Record<string, string> = {
@@ -23,6 +29,8 @@ export const POTION_COLORS: Record<string, string> = {
   blue: '#5b8def',
   green: '#4fbf7a',
   gold: '#f5c542',
+  purple: '#b06bff',
+  white: '#e8eefc',
 };
 
 export const FOOD_VALUE: Record<string, number> = {
@@ -32,6 +40,8 @@ export const FOOD_VALUE: Record<string, number> = {
   milk: 1,
   honey: 3,
   fruit: 1,
+  protein: 4,
+  cake: 5,
 };
 
 export const FOOD_NAMES: Record<string, string> = {
@@ -41,6 +51,8 @@ export const FOOD_NAMES: Record<string, string> = {
   milk: 'Leche',
   honey: 'Miel',
   fruit: 'Fruta',
+  protein: 'Barrita proteica',
+  cake: 'Pastel real',
 };
 
 export function petName(egg: string, potion: string): string {
@@ -56,4 +68,8 @@ export const MOUNTS: { id: string; egg: string; name: string; icon: string }[] =
   { id: 'mount_fox', egg: 'fox', name: 'Zorro', icon: '🦊' },
   { id: 'mount_unicorn', egg: 'unicorn', name: 'Unicornio', icon: '🦄' },
   { id: 'mount_slime', egg: 'slime', name: 'Slime', icon: '🟢' },
+  { id: 'mount_tiger', egg: 'tiger', name: 'Tigre', icon: '🐯' },
+  { id: 'mount_turtle', egg: 'turtle', name: 'Tortuga', icon: '🐢' },
+  { id: 'mount_owl', egg: 'owl', name: 'Búho', icon: '🦉' },
+  { id: 'mount_cat', egg: 'cat', name: 'Gato', icon: '🐈' },
 ];

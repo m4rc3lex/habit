@@ -3,6 +3,70 @@ export type TaskType = 'habit' | 'daily' | 'todo' | 'reward';
 export type ClassId = 'warrior' | 'mage' | 'rogue' | 'cleric';
 export type ThemeId = 'pixel' | 'modern';
 export type GearSlot = 'head' | 'armor' | 'shield' | 'weapon';
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+
+export type MuscleId =
+  | 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'abs'
+  | 'quads' | 'hamstrings' | 'glutes' | 'calves' | 'forearms' | 'traps';
+
+export interface MuscleState {
+  xp: number;
+  level: number;
+  volume: number;
+  sessions: number;
+  lastTrained: string | null;
+}
+
+export interface GymExercise {
+  id: string;
+  name: string;
+  muscle: MuscleId;
+  sets: number;
+  reps: number;
+  weight: number;
+}
+
+export interface GymRoutine {
+  id: string;
+  name: string;
+  notes: string;
+  days: number[];
+  exercises: GymExercise[];
+  active: boolean;
+  linkedTaskId: string | null;
+  createdAt: number;
+}
+
+export interface GymSessionEntry {
+  exerciseId: string;
+  name: string;
+  muscle: MuscleId;
+  sets: number;
+  setsDone: number;
+  reps: number;
+  weight: number;
+}
+
+export interface GymSession {
+  id: string;
+  routineId: string;
+  routineName: string;
+  date: string;
+  duration: number;
+  entries: GymSessionEntry[];
+  xpByMuscle: Partial<Record<MuscleId, number>>;
+  totalXp: number;
+  note: string;
+  completedAt: number;
+}
+
+export interface GymState {
+  muscles: Record<MuscleId, MuscleState>;
+  routines: GymRoutine[];
+  sessions: GymSession[];
+  activeSession: GymSession | null;
+  sessionStartedAt: number | null;
+}
 
 export interface RepeatRule {
   monday: boolean;
@@ -71,6 +135,8 @@ export interface Profile {
   criticalStreak: number;
   shield: number;
   goldBuffTasks: number;
+  streakShield: number;
+  critBoost: number;
   lastCron: string;
   lastLogin: string;
   createdAt: number;
@@ -88,6 +154,7 @@ export interface Inventory {
   food: Record<string, number>;
   healthPotions: number;
   manaPotions: number;
+  consumables: Record<string, number>;
   gearOwned: string[];
   equipped: Record<GearSlot, string | null>;
   pets: PetState[];
@@ -162,4 +229,5 @@ export interface PersistedState {
   quests: Quest[];
   achievements: string[];
   settings: Settings;
+  gym: GymState;
 }

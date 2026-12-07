@@ -30,8 +30,9 @@ El contenido de `dist/` es estático; puedes servirlo con cualquier servidor loc
 - **Recompensas** personalizadas que se compran con oro.
 - **Personaje** con nivel, XP, vida, mana, oro, gemas, combo, escudo y racha de días perfectos.
 - **4 clases** (guerrero, mago, pícaro, clérigo) con 4 habilidades cada una.
-- **Equipo** con bonos y **tienda** de objetos, huevos, pociones y comida.
+- **Equipo** con bonos y **tienda** ampliada: 4 rarezas, 5 niveles de equipo, 3 conjuntos con bonus, 10 especies de mascota, 8 pociones de incubación, 8 comidas y 9 consumibles (XP, oro, combo, escudo de racha, revive, críticos y pases de misión).
 - **Mascotas y monturas**: incubar, alimentar y mostrarlas junto al avatar.
+- **Gimnasio** completo: esquema corporal frontal/posterior con 12 zonas coloreadas según su fuerza, rutinas personalizadas con ejercicios por músculo, sesiones con marcado de series, estadísticas musculares, historial y gráficas; incluye logros propios y permite vincular una rutina a una tarea.
 - **Misiones personales** y **logros** con notificaciones.
 - **Estadísticas**: gráficas de XP/vida/oro, mapa de calor y registro de eventos.
 - **Inmersión**: avatar pixelado, números flotantes, sonidos generados con Web Audio y overlay de subida de nivel.

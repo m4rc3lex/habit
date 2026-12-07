@@ -1,8 +1,9 @@
 import type { Inventory, PersistedState } from './types';
 import { makeTask } from './factory';
 import { today } from '../utils/date';
+import { emptyGym, normalizeGym } from '../game/gym';
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 export function defaults(): PersistedState {
   const key = today();
@@ -26,6 +27,8 @@ export function defaults(): PersistedState {
       criticalStreak: 0,
       shield: 0,
       goldBuffTasks: 0,
+      streakShield: 0,
+      critBoost: 0,
       lastCron: key,
       lastLogin: key,
       createdAt: Date.now(),
@@ -37,6 +40,7 @@ export function defaults(): PersistedState {
       food: {},
       healthPotions: 1,
       manaPotions: 1,
+      consumables: { health: 1, mana: 1 },
       gearOwned: [],
       equipped: { head: null, armor: null, shield: null, weapon: null },
       pets: [],
@@ -57,6 +61,7 @@ export function defaults(): PersistedState {
       showFloats: true,
       density: 'comfortable',
     },
+    gym: emptyGym(),
   };
 }
 
@@ -80,6 +85,11 @@ export function normalizeState(raw: any): PersistedState {
   const base = defaults();
   if (!isPersisted(raw)) return base;
   const inv: Partial<Inventory> = raw.inventory || {};
+  const consumables = {
+    health: inv.healthPotions ?? 0,
+    mana: inv.manaPotions ?? 0,
+    ...(inv.consumables || {}),
+  };
   return {
     version: STATE_VERSION,
     profile: { ...base.profile, ...raw.profile },
@@ -90,6 +100,7 @@ export function normalizeState(raw: any): PersistedState {
       eggs: { ...base.inventory.eggs, ...(inv.eggs || {}) },
       potions: { ...base.inventory.potions, ...(inv.potions || {}) },
       food: { ...base.inventory.food, ...(inv.food || {}) },
+      consumables,
       equipped: { ...base.inventory.equipped, ...(inv.equipped || {}) },
       pets: Array.isArray(inv.pets) ? inv.pets : [],
       mounts: Array.isArray(inv.mounts) ? inv.mounts : [],
@@ -99,6 +110,7 @@ export function normalizeState(raw: any): PersistedState {
     quests: Array.isArray(raw.quests) ? raw.quests : [],
     achievements: Array.isArray(raw.achievements) ? raw.achievements : [],
     settings: { ...base.settings, ...(raw.settings || {}) },
+    gym: normalizeGym(raw.gym),
   };
 }
 

@@ -3,7 +3,7 @@ import { Bar, Panel } from './Common';
 import { useGame, gearBonuses } from '../store/store';
 import { CLASSES, DIFFICULTY, levelProgress, xpToNext } from '../game/constants';
 import { skillsFor } from '../game/skills';
-import { itemById, SLOT_LABELS } from '../game/shop';
+import { itemById, SHOP, SLOT_LABELS } from '../game/shop';
 import type { ClassId, GearSlot } from '../store/types';
 import { playSound } from '../utils/audio';
 
@@ -55,11 +55,21 @@ export function CharacterView() {
           <div className="hint" style={{ marginTop: 12 }}>
             Dificultades: {(Object.keys(DIFFICULTY) as (keyof typeof DIFFICULTY)[]).map((d) => `${DIFFICULTY[d].label} ${DIFFICULTY[d].xp} XP`).join(' · ')}
           </div>
-          <div className="row" style={{ marginTop: 14 }}>
-            <button className="btn small" disabled={inventory.healthPotions < 1 || profile.hp >= profile.maxHp}
-              onClick={() => { useConsumable('health'); sfx(); }}>❤️ Poción de vida ({inventory.healthPotions})</button>
-            <button className="btn small" disabled={inventory.manaPotions < 1 || profile.mana >= profile.maxMana}
-              onClick={() => { useConsumable('mana'); sfx(); }}>💙 Poción de mana ({inventory.manaPotions})</button>
+          <h3 style={{ marginTop: 16, marginBottom: 8, color: 'var(--muted)' }}>Consumibles</h3>
+          <div className="grid three" style={{ gap: 8 }}>
+            {SHOP.filter((i) => i.kind === 'consumable').map((item) => {
+              const count = inventory.consumables[item.key!] || 0;
+              const disabled = count < 1
+                || (item.key === 'health' && profile.hp >= profile.maxHp)
+                || (item.key === 'mana' && profile.mana >= profile.maxMana)
+                || (item.key === 'revive' && profile.hp >= profile.maxHp);
+              return (
+                <button key={item.id} className="btn small" disabled={disabled}
+                  title={item.description} onClick={() => { useConsumable(item.key!); sfx(); }}>
+                  {item.icon} {item.name} ({count})
+                </button>
+              );
+            })}
           </div>
         </Panel>
       </div>

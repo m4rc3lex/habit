@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Panel } from './Common';
 import { useGame } from '../store/store';
-import { SHOP, type ItemKind } from '../game/shop';
+import { RARITY_COLORS, RARITY_LABELS, SETS, SHOP, type ItemKind } from '../game/shop';
+import type { Rarity } from '../store/types';
 import { playSound } from '../utils/audio';
 
 const CATEGORIES: { id: ItemKind | 'all'; label: string }[] = [
   { id: 'all', label: 'Todo' },
   { id: 'gear', label: 'Equipo' },
   { id: 'egg', label: 'Huevos' },
-  { id: 'hatchingPotion', label: 'Pociones de incubación' },
+  { id: 'hatchingPotion', label: 'Incubación' },
   { id: 'food', label: 'Comida' },
   { id: 'consumable', label: 'Consumibles' },
 ];
@@ -21,7 +22,12 @@ export function ShopView() {
   const buyItem = useGame((s) => s.buyItem);
   const settings = useGame((s) => s.settings);
   const [category, setCategory] = useState<ItemKind | 'all'>('all');
-  const items = SHOP.filter((i) => category === 'all' || i.kind === category);
+  const [rarity, setRarity] = useState<Rarity | 'all'>('all');
+  const [onlyClass, setOnlyClass] = useState(false);
+  const items = SHOP.filter((i) =>
+    (category === 'all' || i.kind === category)
+    && (rarity === 'all' || i.rarity === rarity)
+    && (!onlyClass || !i.class || i.class === cls));
 
   const owned = (id: string) => {
     const item = SHOP.find((i) => i.id === id)!;
@@ -29,40 +35,74 @@ export function ShopView() {
     if (item.kind === 'egg') return inventory.eggs[item.key!] || 0;
     if (item.kind === 'hatchingPotion') return inventory.potions[item.key!] || 0;
     if (item.kind === 'food') return inventory.food[item.key!] || 0;
-    if (item.key === 'health') return inventory.healthPotions;
-    return inventory.manaPotions;
+    return inventory.consumables[item.key!] || 0;
   };
 
   return (
-    <Panel title="Tienda" subtitle={`Tu oro: ${gold} · Todo se compra con el oro ganado al completar tareas.`}>
-      <div className="tabs" style={{ marginBottom: 16 }}>
-        {CATEGORIES.map((c) => (
-          <button key={c.id} className={`tab ${category === c.id ? 'active' : ''}`} onClick={() => setCategory(c.id)}>{c.label}</button>
-        ))}
-      </div>
-      <div className="grid three">
-        {items.map((item) => {
-          const lockedLevel = level < (item.level || 1);
-          const lockedClass = Boolean(item.class && item.class !== cls);
-          const count = owned(item.id);
-          return (
-            <div key={item.id} className="item-card">
-              <div className="item-icon">{item.icon}</div>
-              <div className="item-name">{item.name}</div>
-              <div className="item-desc">{item.description}</div>
-              {(item.level || 1) > 1 && <div className="muted">Nivel {item.level}{item.class ? ` · ${item.class}` : ''}</div>}
-              <div className="item-meta">
-                <span className="price">🪙 {item.price}</span>
-                <span className="muted">{item.kind === 'gear' ? (count ? 'Tienes' : '') : `Tienes: ${count}`}</span>
+    <>
+      <Panel title="Tienda" subtitle={`Tu oro: ${gold} · Compra equipo, mascotas, comida y consumibles.`}>
+        <div className="tabs" style={{ marginBottom: 10 }}>
+          {CATEGORIES.map((c) => (
+            <button key={c.id} className={`tab ${category === c.id ? 'active' : ''}`} onClick={() => setCategory(c.id)}>{c.label}</button>
+          ))}
+        </div>
+        <div className="row" style={{ marginBottom: 16 }}>
+          <span className="muted">Rareza:</span>
+          <button className={`tab ${rarity === 'all' ? 'active' : ''}`} onClick={() => setRarity('all')}>Todas</button>
+          {(Object.keys(RARITY_LABELS) as Rarity[]).map((r) => (
+            <button key={r} className={`tab ${rarity === r ? 'active' : ''}`} onClick={() => setRarity(r)}>{RARITY_LABELS[r]}</button>
+          ))}
+          <label className="row muted" style={{ fontSize: 11, gap: 5 }}>
+            <input type="checkbox" checked={onlyClass} onChange={(e) => setOnlyClass(e.target.checked)} /> Solo mi clase
+          </label>
+        </div>
+        <div className="grid three">
+          {items.map((item) => {
+            const lockedLevel = level < (item.level || 1);
+            const lockedClass = Boolean(item.class && item.class !== cls);
+            const count = owned(item.id);
+            return (
+              <div key={item.id} className="item-card" style={{ borderColor: RARITY_COLORS[item.rarity] }}>
+                <div className="row" style={{ justifyContent: 'space-between' }}>
+                  <span className="item-icon">{item.icon}</span>
+                  <span className="tag" style={{ color: RARITY_COLORS[item.rarity], border: `1px solid ${RARITY_COLORS[item.rarity]}` }}>{RARITY_LABELS[item.rarity]}</span>
+                </div>
+                <div className="item-name">{item.name}</div>
+                <div className="item-desc">{item.description}</div>
+                {(item.level || 1) > 1 && <div className="muted">Nivel {item.level}{item.class ? ` · ${item.class}` : ''}</div>}
+                {item.set && <div className="muted">🔗 {SETS.find((s) => s.id === item.set)?.name}</div>}
+                <div className="item-meta">
+                  <span className="price">🪙 {item.price}</span>
+                  <span className="muted">{item.kind === 'gear' ? (count ? '✔ Tienes' : '') : `Tienes: ${count}`}</span>
+                </div>
+                <button className="btn primary small" disabled={gold < item.price || lockedLevel || lockedClass || (item.kind === 'gear' && Boolean(count))}
+                  onClick={() => { buyItem(item.id); playSound('purchase', settings.sound, settings.volume); }}>
+                  {lockedLevel ? 'Nivel insuficiente' : lockedClass ? 'Otra clase' : 'Comprar'}
+                </button>
               </div>
-              <button className="btn primary small" disabled={gold < item.price || lockedLevel || lockedClass || (item.kind === 'gear' && Boolean(count))}
-                onClick={() => { buyItem(item.id); playSound('purchase', settings.sound, settings.volume); }}>
-                {lockedLevel ? 'Nivel insuficiente' : lockedClass ? 'Otra clase' : 'Comprar'}
-              </button>
-            </div>
-          );
-        })}
-      </div>
-    </Panel>
+            );
+          })}
+        </div>
+      </Panel>
+
+      <Panel title="Conjuntos" subtitle="Equipa todas las piezas de un conjunto para recibir un bonus adicional.">
+        <div className="grid three">
+          {SETS.map((set) => {
+            const have = set.items.filter((id) => inventory.gearOwned.includes(id)).length;
+            const equipped = set.items.filter((id) => Object.values(inventory.equipped).includes(id)).length;
+            const complete = equipped === set.items.length;
+            return (
+              <div key={set.id} className="item-card" style={{ borderColor: complete ? 'var(--success)' : undefined }}>
+                <div className="item-name">{set.name}</div>
+                <div className="item-desc">{set.items.map((id) => SHOP.find((i) => i.id === id)?.icon).join(' ')}</div>
+                <div className="muted">Piezas: {have}/{set.items.length} · Equipadas: {equipped}/{set.items.length}</div>
+                <div className="muted">Bonus: +{set.bonus.xp || 0} XP, +{set.bonus.gold || 0} oro, +{set.bonus.hp || 0} HP, +{set.bonus.mana || 0} mana</div>
+                <button className={`btn small ${complete ? 'success' : ''}`} disabled={complete}>{complete ? 'Activo' : 'Incompleto'}</button>
+              </div>
+            );
+          })}
+        </div>
+      </Panel>
+    </>
   );
 }

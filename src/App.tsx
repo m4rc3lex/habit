@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
-  BarChart3, CheckSquare, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, User,
+  BarChart3, CheckSquare, Dumbbell, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, User,
 } from 'lucide-react';
 import { useGame } from './store/store';
 import { CLASSES, levelProgress, xpToNext } from './game/constants';
 import type { TaskType } from './store/types';
 import { Bar } from './components/Common';
 import { CharacterView } from './components/CharacterView';
+import { GymView } from './components/GymView';
 import { PetsView } from './components/PetsView';
 import { SettingsView } from './components/SettingsView';
 import { ShopView } from './components/ShopView';
@@ -14,13 +15,14 @@ import { StatsView } from './components/StatsView';
 import { DailiesView, HabitsView, RewardsView, TodosView } from './components/TaskViews';
 import { Overlays } from './components/Overlays';
 
-type ViewId = 'tasks' | 'character' | 'shop' | 'pets' | 'stats' | 'settings';
+type ViewId = 'tasks' | 'character' | 'shop' | 'pets' | 'gym' | 'stats' | 'settings';
 
 const NAV: { id: ViewId; label: string; icon: typeof CheckSquare }[] = [
   { id: 'tasks', label: 'Tareas', icon: CheckSquare },
   { id: 'character', label: 'Personaje', icon: User },
   { id: 'shop', label: 'Tienda', icon: ShoppingBag },
   { id: 'pets', label: 'Mascotas', icon: PawPrint },
+  { id: 'gym', label: 'Gimnasio', icon: Dumbbell },
   { id: 'stats', label: 'Estadísticas', icon: BarChart3 },
   { id: 'settings', label: 'Ajustes', icon: SettingsIcon },
 ];
@@ -37,6 +39,7 @@ const TITLES: Record<ViewId, { title: string; sub: string }> = {
   character: { title: 'Tu personaje', sub: 'Equípate, elige una clase y usa tus habilidades para ayudarte en el día a día.' },
   shop: { title: 'Tienda', sub: 'Gasta tu oro en equipo, huevos, pociones y comida.' },
   pets: { title: 'Mascotas y monturas', sub: 'Incuba, alimenta y cabalga a tus compañeros.' },
+  gym: { title: 'Gimnasio', sub: 'Entrena, refuerza tus zonas débiles y haz crecer cada músculo.' },
   stats: { title: 'Estadísticas', sub: 'Mira tu progreso, misiones y logros.' },
   settings: { title: 'Ajustes', sub: 'Personaliza la experiencia y protege tus datos.' },
 };
@@ -119,6 +122,7 @@ export default function App() {
           {view === 'character' && <CharacterView />}
           {view === 'shop' && <ShopView />}
           {view === 'pets' && <PetsView />}
+          {view === 'gym' && <GymView />}
           {view === 'stats' && <StatsView />}
           {view === 'settings' && <SettingsView />}
         </main>
