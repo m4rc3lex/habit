@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Bell, Keyboard } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Bell, Download, Keyboard } from 'lucide-react';
 import { Panel } from './Common';
 import { useGame } from '../store/store';
 import type { Settings } from '../store/types';
@@ -19,6 +19,29 @@ export function SettingsView() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(profile.name);
   const [permission, setPermission] = useState(notificationPermission());
+  const [installEvent, setInstallEvent] = useState<(Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }) | null>(null);
+  const [installed, setInstalled] = useState(() => window.matchMedia?.('(display-mode: standalone)')?.matches ?? false);
+
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallEvent(e as Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> });
+    };
+    const onInstalled = () => { setInstalled(true); setInstallEvent(null); };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const install = async () => {
+    if (!installEvent) return;
+    await installEvent.prompt();
+    await installEvent.userChoice;
+    setInstallEvent(null);
+  };
 
   const download = () => {
     const blob = new Blob([exportData()], { type: 'application/json' });
@@ -76,6 +99,24 @@ export function SettingsView() {
           <label>Hora del reinicio diario ({settings.cronHour}:00)</label>
           <input type="range" min="0" max="23" step="1" value={settings.cronHour} onChange={(e) => toggle('cronHour', Number(e.target.value))} />
           <span className="hint">Las diarias se evalúan y se cobra el daño a esta hora.</span>
+        </div>
+      </Panel>
+
+      <Panel title="Aplicación instalable" subtitle="Habit funciona como app de escritorio o móvil, incluso sin conexión, gracias a su service worker.">
+        <div className="row">
+          <button className="btn primary" disabled={!installEvent || installed} onClick={() => void install()}>
+            <Download size={14} /> {installed ? 'Ya instalada' : installEvent ? 'Instalar Habit' : 'Instalación no disponible'}
+          </button>
+          <span className="hint">
+            {installed
+              ? 'Estás usando la app instalada.'
+              : installEvent
+                ? 'El navegador permite instalarla ahora mismo.'
+                : 'Usa el menú del navegador → «Instalar aplicación» si no aparece el botón.'}
+          </span>
+        </div>
+        <div className="hint" style={{ marginTop: 10 }}>
+          Al abrirla desde el icono se oculta la barra del navegador y tus datos siguen guardándose en este dispositivo.
         </div>
       </Panel>
 

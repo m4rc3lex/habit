@@ -20,7 +20,7 @@ npm run build
 npm run preview
 ```
 
-El contenido de `dist/` es estático; puedes servirlo con cualquier servidor local (por ejemplo `python3 -m http.server`).
+El contenido de `dist/` es estático; puedes servirlo con cualquier servidor local (por ejemplo `python3 -m http.server`). El service worker solo se registra en la build de producción, así que para probar la instalación y el modo offline usa `npm run preview` o sirve `dist/`.
 
 ## Funcionalidades
 
@@ -43,6 +43,7 @@ El contenido de `dist/` es estático; puedes servirlo con cualquier servidor loc
 - **Estadísticas**: informe comparativo de 7/30 días (XP, acciones, oro, gimnasio, enfoque, daño a jefes, días activos y perfectos), resumen en vivo, gráficas de XP/vida/oro, mapa de calor y registro de eventos.
 - **Recordatorios**: notificaciones del navegador a la hora que elijas con las diarias pendientes y el desafío del día (requieren permiso y la app abierta).
 - **Atajos de teclado**: `Alt + 1…0` para cambiar de sección y `Alt + N` para añadir una tarea al instante.
+- **Instalable (PWA)**: manifiesto, iconos y service worker. Puedes instalarla como app de escritorio o móvil y abrirla sin conexión; el botón de instalación aparece en Ajustes cuando el navegador lo permite.
 - **Inmersión**: avatar pixelado, números flotantes, sonidos generados con Web Audio y overlay de subida de nivel.
 - **Dos temas oscuros**: retro pixel-art y moderno minimalista, con selector en Ajustes. Ambos usan tonos oscuros para evitar fondos blancos.
 - **Respaldos**: exportar e importar todo el estado como JSON.
