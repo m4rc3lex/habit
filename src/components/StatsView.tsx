@@ -3,6 +3,7 @@ import { Bar, Panel } from './Common';
 import { useGame } from '../store/store';
 import { ACHIEVEMENTS, CATEGORY_LABELS, type AchievementCategory } from '../game/achievements';
 import { QUEST_TEMPLATES } from '../game/quests';
+import { buildReport, delta, previousReport } from '../game/report';
 import { addDays, prettyDate, today } from '../utils/date';
 import type { DailySnapshot, PersistedState } from '../store/types';
 
@@ -59,6 +60,7 @@ export function StatsView() {
   const abandonQuest = useGame((s) => s.abandonQuest);
   const [logFilter, setLogFilter] = useState<'all' | 'xp' | 'damage'>('all');
   const [achCategory, setAchCategory] = useState<AchievementCategory | 'all'>('all');
+  const [reportDays, setReportDays] = useState<7 | 30>(7);
   const key = today(settings.cronHour);
 
   const activity = new Map<string, number>();
@@ -90,9 +92,46 @@ export function StatsView() {
   });
   const shownLogs = logs.filter((l) => logFilter === 'all' || l.kind === logFilter).slice(0, 80);
   const snapshot = { version: 5, profile, tasks, inventory, history, logs, quests, achievements, settings, gym, boss } as PersistedState;
+  const report = buildReport(snapshot, reportDays, key);
+  const prev = previousReport(snapshot, reportDays, key);
+  const reportMetrics: { label: string; value: string; cur: number; before: number; icon: string }[] = [
+    { label: 'XP', value: `${report.xp}`, cur: report.xp, before: prev.xp, icon: '⭐' },
+    { label: 'Acciones', value: `${report.actions}`, cur: report.actions, before: prev.actions, icon: '✅' },
+    { label: 'Oro', value: `${report.gold}`, cur: report.gold, before: prev.gold, icon: '🪙' },
+    { label: 'Gimnasio', value: `${report.gymSessions}`, cur: report.gymSessions, before: prev.gymSessions, icon: '🏋️' },
+    { label: 'Enfoque', value: `${report.focusMinutes} min`, cur: report.focusMinutes, before: prev.focusMinutes, icon: '⏱️' },
+    { label: 'Daño a jefes', value: `${report.bossDamage}`, cur: report.bossDamage, before: prev.bossDamage, icon: '⚔️' },
+    { label: 'Días activos', value: `${report.activeDays}/${reportDays}`, cur: report.activeDays, before: prev.activeDays, icon: '📅' },
+    { label: 'Días perfectos', value: `${report.perfectDays}`, cur: report.perfectDays, before: prev.perfectDays, icon: '🌟' },
+  ];
 
   return (
     <>
+      <Panel title="Informe de progreso" subtitle={`Compara tus últimos ${reportDays} días con el periodo anterior.`}
+        actions={<div className="tabs" style={{ marginBottom: 0 }}>
+          <button className={`tab ${reportDays === 7 ? 'active' : ''}`} onClick={() => setReportDays(7)}>7 días</button>
+          <button className={`tab ${reportDays === 30 ? 'active' : ''}`} onClick={() => setReportDays(30)}>30 días</button>
+        </div>}>
+        <div className="stat-grid">
+          {reportMetrics.map((m) => {
+            const d = delta(m.cur, m.before);
+            const tone = d === null ? 'muted' : d > 0 ? 'var(--success)' : d < 0 ? 'var(--danger)' : 'var(--muted)';
+            return (
+              <div key={m.label} className="stat-box">
+                <div className="stat-box-label">{m.icon} {m.label}</div>
+                <div className="stat-box-value">{m.value}</div>
+                <div style={{ fontSize: 10, color: tone, marginTop: 4 }}>
+                  {d === null ? 'Sin datos previos' : d === 0 ? 'Igual que antes' : `${d > 0 ? '▲' : '▼'} ${Math.abs(d)}% vs. periodo anterior`}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="hint" style={{ marginTop: 12 }}>
+          Periodo actual: {prettyDate(addDays(key, -(reportDays - 1)))} — {prettyDate(key)}.
+        </div>
+      </Panel>
+
       <Panel title="Resumen en vivo" subtitle="Estos números se actualizan al completar cualquier tarea o sesión.">
         <div className="stat-grid">
           <div className="stat-box"><div className="stat-box-label">XP hoy</div><div className="stat-box-value">⭐ {xpToday}</div></div>

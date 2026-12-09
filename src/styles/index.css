@@ -390,6 +390,14 @@ h3 { font-size: 13px; }
 .calendar-row { display: flex; align-items: center; gap: 9px; font-size: 11px; padding: 7px 9px; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius); }
 .calendar-row-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ---- Atajos ---- */
+.shortcut-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.shortcut-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--muted); }
+.shortcut-row kbd {
+  font-family: var(--font); font-size: 10px; padding: 3px 8px; min-width: 54px; text-align: center;
+  background: var(--panel-3); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; color: var(--text);
+}
+
 @media (max-width: 800px) {
   .app { grid-template-columns: 1fr; }
   .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; border-right: none; border-bottom: 1px solid var(--border); }

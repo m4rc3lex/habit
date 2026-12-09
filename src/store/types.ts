@@ -240,6 +240,8 @@ export interface Settings {
   cronHour: number;
   showFloats: boolean;
   density: 'comfortable' | 'compact';
+  notify: boolean;
+  notifyHour: number;
 }
 
 export interface Toast {

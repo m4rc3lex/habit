@@ -19,6 +19,9 @@ import { FocusView } from './components/FocusView';
 import { DailyChallengeCard } from './components/ChallengeCard';
 import { Overlays } from './components/Overlays';
 import { titleById } from './game/titles';
+import { challengeFor } from './game/challenge';
+import { isScheduled, today } from './utils/date';
+import { maybeDailyReminder } from './utils/notify';
 
 type ViewId = 'tasks' | 'character' | 'adventure' | 'focus' | 'calendar' | 'shop' | 'pets' | 'gym' | 'stats' | 'settings';
 
@@ -66,6 +69,42 @@ export default function App() {
 
   useEffect(() => { runCron(); }, [runCron]);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+
+  useEffect(() => {
+    const order: ViewId[] = ['tasks', 'character', 'adventure', 'focus', 'calendar', 'shop', 'pets', 'gym', 'stats', 'settings'];
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        setView('tasks');
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+          document.querySelector<HTMLInputElement>('.quick-add input')?.focus();
+        }));
+        return;
+      }
+      const idx = e.key === '0' ? 9 : Number(e.key) - 1;
+      if (idx >= 0 && idx < order.length) {
+        e.preventDefault();
+        setView(order[idx]);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    const check = () => {
+      const s = useGame.getState();
+      const key = today(s.settings.cronHour);
+      const pending = s.tasks.filter((t) => t.type === 'daily' && !t.archived && isScheduled(t, key) && !t.completedDates.includes(key)).length;
+      maybeDailyReminder(s.settings, pending, challengeFor(key).title, key);
+    };
+    check();
+    const id = window.setInterval(check, 60000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const active = tasks.filter((t) => !t.archived && (t.type === 'todo' ? !t.completed : true)).length;
   const meta = TITLES[view];

@@ -1,7 +1,11 @@
 import { useRef, useState } from 'react';
+import { Bell, Keyboard } from 'lucide-react';
 import { Panel } from './Common';
 import { useGame } from '../store/store';
 import type { Settings } from '../store/types';
+import {
+  notificationPermission, notificationsSupported, requestNotificationPermission, showNotification,
+} from '../utils/notify';
 
 export function SettingsView() {
   const settings = useGame((s) => s.settings);
@@ -14,6 +18,7 @@ export function SettingsView() {
   const pushToast = useGame((s) => s.pushToast);
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(profile.name);
+  const [permission, setPermission] = useState(notificationPermission());
 
   const download = () => {
     const blob = new Blob([exportData()], { type: 'application/json' });
@@ -72,6 +77,53 @@ export function SettingsView() {
           <input type="range" min="0" max="23" step="1" value={settings.cronHour} onChange={(e) => toggle('cronHour', Number(e.target.value))} />
           <span className="hint">Las diarias se evalúan y se cobra el daño a esta hora.</span>
         </div>
+      </Panel>
+
+      <Panel title="Recordatorios" subtitle="Avisos del navegador para no perder tu racha. Solo funcionan con la app abierta y el permiso concedido.">
+        <div className="grid two">
+          <label className="row" style={{ fontSize: 12 }}>
+            <input type="checkbox" checked={settings.notify} disabled={!notificationsSupported()}
+              onChange={async (e) => {
+                const checked = e.target.checked;
+                if (checked) {
+                  const granted = await requestNotificationPermission();
+                  setPermission(notificationPermission());
+                  if (!granted) {
+                    pushToast('Permiso denegado', 'Actívalo en los ajustes del navegador para recibir avisos.', 'damage');
+                    return;
+                  }
+                }
+                toggle('notify', checked);
+              }} />
+            <Bell size={14} /> Recordatorio diario
+          </label>
+          <div className="field" style={{ maxWidth: 300 }}>
+            <label>Hora del aviso ({settings.notifyHour}:00)</label>
+            <input type="range" min="0" max="23" step="1" value={settings.notifyHour} onChange={(e) => toggle('notifyHour', Number(e.target.value))} />
+          </div>
+        </div>
+        <div className="row" style={{ marginTop: 12 }}>
+          <button className="btn small" disabled={!notificationsSupported() || permission !== 'granted'}
+            onClick={() => showNotification('Habit · Prueba', 'Si ves este mensaje, los recordatorios funcionan.', 'habit-test')}>
+            Probar notificación
+          </button>
+          <span className="hint">
+            {!notificationsSupported() ? 'Tu navegador no admite notificaciones.' : permission === 'granted' ? 'Permiso concedido.' : permission === 'denied' ? 'Permiso bloqueado en el navegador.' : 'Aún no has concedido permiso.'}
+          </span>
+        </div>
+      </Panel>
+
+      <Panel title="Atajos de teclado" subtitle="Navega sin soltar el teclado.">
+        <div className="shortcut-grid">
+          {[
+            ['Alt + 1', 'Tareas'], ['Alt + 2', 'Personaje'], ['Alt + 3', 'Aventura'], ['Alt + 4', 'Enfoque'],
+            ['Alt + 5', 'Calendario'], ['Alt + 6', 'Tienda'], ['Alt + 7', 'Mascotas'], ['Alt + 8', 'Gimnasio'],
+            ['Alt + 9', 'Estadísticas'], ['Alt + 0', 'Ajustes'], ['Alt + N', 'Añadir rápido'],
+          ].map(([keys, action]) => (
+            <div key={keys} className="shortcut-row"><kbd>{keys}</kbd><span>{action}</span></div>
+          ))}
+        </div>
+        <div className="hint" style={{ marginTop: 10 }}><Keyboard size={12} /> Los atajos se ignoran mientras escribes en un campo de texto.</div>
       </Panel>
 
       <Panel title="Datos y respaldos" subtitle="Todo se guarda en el navegador. Exporta un JSON para no perder tu progreso.">

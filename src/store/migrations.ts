@@ -66,6 +66,8 @@ export function defaults(): PersistedState {
       cronHour: 0,
       showFloats: true,
       density: 'comfortable',
+      notify: false,
+      notifyHour: 20,
     },
     gym: emptyGym(),
     boss: emptyBoss(),
