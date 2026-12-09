@@ -242,6 +242,7 @@ export interface Settings {
   density: 'comfortable' | 'compact';
   notify: boolean;
   notifyHour: number;
+  vacation: boolean;
 }
 
 export interface Toast {

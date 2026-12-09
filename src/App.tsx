@@ -65,6 +65,7 @@ export default function App() {
   const tasks = useGame((s) => s.tasks);
   const theme = useGame((s) => s.settings.theme);
   const density = useGame((s) => s.settings.density);
+  const vacation = useGame((s) => s.settings.vacation);
   const runCron = useGame((s) => s.runCron);
 
   useEffect(() => { runCron(); }, [runCron]);
@@ -141,6 +142,7 @@ export default function App() {
             <span className="muted">Nivel {profile.level}</span>
           </div>
           <div className="topbar-right">
+            {vacation && <div className="resource vacation"><span>🌴</span><span className="resource-label">Descanso</span></div>}
             <div className="resource"><span>🪙</span><span className="resource-label">Oro</span><span className="resource-value">{profile.gold}</span></div>
             <div className="resource"><Gem size={13} /><span className="resource-label">Gemas</span><span className="resource-value">{profile.gems}</span></div>
             <div className="resource"><span>❤️</span><span className="resource-label">Vida</span><span className="resource-value">{profile.hp}/{profile.maxHp}</span></div>

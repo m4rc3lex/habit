@@ -90,6 +90,10 @@ export function SettingsView() {
           <label className="row" style={{ fontSize: 12 }}><input type="checkbox" checked={settings.sound} onChange={(e) => toggle('sound', e.target.checked)} /> Sonidos</label>
           <label className="row" style={{ fontSize: 12 }}><input type="checkbox" checked={settings.animations} onChange={(e) => toggle('animations', e.target.checked)} /> Animaciones</label>
           <label className="row" style={{ fontSize: 12 }}><input type="checkbox" checked={settings.showFloats} onChange={(e) => toggle('showFloats', e.target.checked)} /> Números flotantes</label>
+          <label className="row" style={{ fontSize: 12 }}><input type="checkbox" checked={settings.vacation} onChange={(e) => toggle('vacation', e.target.checked)} /> 🌴 Modo descanso</label>
+        </div>
+        <div className="hint" style={{ marginTop: 8 }}>
+          El modo descanso pausa el daño de las diarias y los ataques del jefe. Úsalo si vas a estar fuera unos días.
         </div>
         <div className="field" style={{ maxWidth: 300, marginTop: 12 }}>
           <label>Volumen ({Math.round(settings.volume * 100)}%)</label>

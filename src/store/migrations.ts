@@ -68,6 +68,7 @@ export function defaults(): PersistedState {
       density: 'comfortable',
       notify: false,
       notifyHour: 20,
+      vacation: false,
     },
     gym: emptyGym(),
     boss: emptyBoss(),

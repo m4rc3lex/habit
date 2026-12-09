@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  Archive, Check, CircleCheck, Clock, Flame, Minus, Pencil, Plus, RotateCcw, ShoppingBag, Trash2, X,
+  Archive, Check, ChevronDown, ChevronUp, CircleCheck, Clock, Flame, Minus, Pencil, Plus, RotateCcw, ShoppingBag, Trash2, X,
 } from 'lucide-react';
 import { useGame } from '../store/store';
 import type { Difficulty, RepeatRule, Task, TaskType } from '../store/types';
@@ -105,8 +105,11 @@ export function TaskComposer({ type, editing, onClose }: { type: TaskType; editi
 function TaskTools({ task, onEdit }: { task: Task; onEdit: (t: Task) => void }) {
   const toggleArchive = useGame((s) => s.toggleArchive);
   const deleteTask = useGame((s) => s.deleteTask);
+  const moveTask = useGame((s) => s.moveTask);
   return (
     <>
+      <button className="btn icon small" title="Subir" onClick={() => moveTask(task.id, -1)}><ChevronUp size={13} /></button>
+      <button className="btn icon small" title="Bajar" onClick={() => moveTask(task.id, 1)}><ChevronDown size={13} /></button>
       <button className="btn icon small" title="Editar" onClick={() => onEdit(task)}><Pencil size={13} /></button>
       <button className="btn icon small" title={task.archived ? 'Restaurar' : 'Archivar'} onClick={() => toggleArchive(task.id)}><Archive size={13} /></button>
       <button className="btn icon small danger" title="Eliminar" onClick={() => { if (confirm(`¿Eliminar "${task.text}"?`)) deleteTask(task.id); }}><Trash2 size={13} /></button>

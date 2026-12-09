@@ -136,6 +136,11 @@ h3 { font-size: 13px; }
 .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
 .resource { display: flex; align-items: center; gap: 7px; padding: 6px 10px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); font-size: 12px; }
+.resource.vacation { border-color: var(--success); color: var(--success); }
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent-2); outline-offset: 2px;
+}
 .resource-label { color: var(--muted); font-size: 10px; text-transform: uppercase; }
 .resource-value { font-weight: bold; }
 

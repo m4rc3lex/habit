@@ -46,6 +46,7 @@ export interface GameState extends RuntimeState {
   addTask: (input: Partial<Task> & { type: TaskType; text: string }) => void;
   updateTask: (id: string, patch: Partial<Task>) => void;
   deleteTask: (id: string) => void;
+  moveTask: (id: string, direction: -1 | 1) => void;
   toggleArchive: (id: string) => void;
   toggleChecklist: (taskId: string, itemId: string) => void;
   scoreHabit: (id: string, dir: 'up' | 'down') => void;
@@ -306,6 +307,20 @@ export const useGame = create<GameState>()(
       })),
 
       deleteTask: (id) => set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) })),
+
+      moveTask: (id, direction) => set((s) => {
+        const task = s.tasks.find((t) => t.id === id);
+        if (!task) return {};
+        const sameType = s.tasks.filter((t) => t.type === task.type && t.archived === task.archived);
+        const position = sameType.findIndex((t) => t.id === id);
+        const neighbour = sameType[position + direction];
+        if (!neighbour) return {};
+        const tasks = [...s.tasks];
+        const a = tasks.findIndex((t) => t.id === id);
+        const b = tasks.findIndex((t) => t.id === neighbour.id);
+        [tasks[a], tasks[b]] = [tasks[b], tasks[a]];
+        return { tasks };
+      }),
 
       toggleArchive: (id) => set((s) => ({
         tasks: s.tasks.map((t) => (t.id === id ? { ...t, archived: !t.archived } : t)),
@@ -901,9 +916,11 @@ export const useGame = create<GameState>()(
         let damage = 0;
         let bossAttacks = 0;
         let guard = 0;
+        const vacation = s.settings.vacation;
         while (cursor < date && guard < 60) {
           cursor = addDays(cursor, 1);
           guard += 1;
+          if (vacation) continue;
           const due = tasks.filter((t) => t.type === 'daily' && !t.archived && isScheduled(t, cursor));
           const failed = due.filter((t) => !t.completedDates.includes(cursor));
           if (failed.length > 0) {
@@ -945,6 +962,7 @@ export const useGame = create<GameState>()(
         const justFinished = q.filter((quest) => quest.completedAt && !s.quests.find((old) => old.id === quest.id)?.completedAt);
         justFinished.forEach((fq) => { p = questRewards(p, fq); });
         let toasts: Toast[] = [...s.toasts];
+        if (vacation) toasts.push(toast('🌴 Modo descanso', 'No se aplicó daño ni ataques de jefe mientras descansabas.', 'info'));
         if (missed > 0) toasts.push(toast('☀️ Resumen del día', `Fallaste ${missed} diaria(s). Daño total: ${damage} HP`, 'damage'));
         if (bossAttacks > 0 && boss.active) toasts.push(toast('👹 El jefe atacó', `${boss.active.name} ha golpeado tu vida mientras dormías.`, 'damage'));
         if (perfectDays > 0) toasts.push(toast('🌟 Día perfecto', `Racha de ${p.perfectStreak} días. ¡Excelente!`, 'success'));
