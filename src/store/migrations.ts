@@ -2,8 +2,9 @@ import type { Inventory, PersistedState } from './types';
 import { makeTask } from './factory';
 import { today } from '../utils/date';
 import { emptyGym, normalizeGym } from '../game/gym';
+import { emptyBoss, normalizeBoss } from '../game/bosses';
 
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 export function defaults(): PersistedState {
   const key = today();
@@ -11,6 +12,7 @@ export function defaults(): PersistedState {
     version: STATE_VERSION,
     profile: {
       name: 'Héroe',
+      title: 'title_novato',
       class: 'warrior',
       level: 1,
       xp: 0,
@@ -63,6 +65,7 @@ export function defaults(): PersistedState {
       density: 'comfortable',
     },
     gym: emptyGym(),
+    boss: emptyBoss(),
   };
 }
 
@@ -112,6 +115,7 @@ export function normalizeState(raw: any): PersistedState {
     achievements: Array.isArray(raw.achievements) ? raw.achievements : [],
     settings: { ...base.settings, ...(raw.settings || {}) },
     gym: normalizeGym(raw.gym),
+    boss: normalizeBoss(raw.boss),
   };
 }
 

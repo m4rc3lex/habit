@@ -30,10 +30,12 @@ El contenido de `dist/` es estático; puedes servirlo con cualquier servidor loc
 - **Recompensas** personalizadas que se compran con oro.
 - **Personaje** con nivel, XP, vida, mana, oro, gemas, combo, escudo y racha de días perfectos.
 - **4 clases** (guerrero, mago, pícaro, clérigo) con 4 habilidades cada una.
-- **Equipo** con bonos y **tienda** ampliada: 4 rarezas, 6 niveles de equipo (hasta legendario), 7 conjuntos con bonus, 18 especies de mascota, 12 pociones de incubación, 12 comidas y 15 consumibles (XP, oro, combo, escudos, revive, críticos, multiplicadores, boleto de gimnasio y pases de misión). Filtros por rareza, categoría, clase, precio y «solo lo que puedo comprar».
-- **Mascotas y monturas**: incubar, alimentar y mostrarlas junto al avatar.
+- **Equipo** con bonos y **tienda** ampliada: 5 rarezas (hasta mítico), equipo legendario y mítico, 9 conjuntos con bonus, 21 especies de mascota, 14 pociones de incubación, 12 comidas y más de 20 consumibles. Se compra con **oro y gemas**, con filtros por rareza, categoría, moneda, clase y «solo lo que puedo comprar».
+- **Aventura y jefes**: 10 jefes con vida, ataque diario, recompensas y bestiario; cada tarea, habilidad o sesión de gimnasio inflige daño según el XP obtenido. Al derrotarlos aparece el siguiente y, tras el último, el modo eterno con jefes infinitos.
+- **Títulos**: 24 condecoraciones desbloqueables por hazañas (jefes, nivel, colecciones, gimnasio, logros) que se equipan y aparecen junto a tu nombre.
+- **Mascotas y monturas**: incubar, alimentar y mostrarlas junto al avatar. Incluye especies exclusivas de la tienda de gemas.
 - **Gimnasio** completo: esquema corporal frontal/posterior con 12 zonas coloreadas según su fuerza, rutinas personalizadas con ejercicios por músculo, sesiones que se completan con un clic (botón «Completar todo», sin marcar tandas), estadísticas musculares, historial y gráficas; incluye logros propios y permite vincular una rutina a una tarea.
-- **Misiones personales** y **70 logros** agrupados por categoría con barras de progreso y notificaciones.
+- **Misiones personales** y **81 logros** agrupados por categoría con barras de progreso y notificaciones.
 - **Estadísticas**: resumen en vivo (XP, oro y acciones de hoy), gráficas de XP/vida/oro, mapa de calor y registro de eventos.
 - **Inmersión**: avatar pixelado, números flotantes, sonidos generados con Web Audio y overlay de subida de nivel.
 - **Dos temas oscuros**: retro pixel-art y moderno minimalista, con selector en Ajustes. Ambos usan tonos oscuros para evitar fondos blancos.

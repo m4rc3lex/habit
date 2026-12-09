@@ -28,6 +28,9 @@ const muscleXp = (s: PersistedState) => Object.values(s.gym.muscles).reduce((n, 
 const gymDays = (s: PersistedState) => new Set(s.gym.sessions.map((x) => x.date)).size;
 const consumableCount = (s: PersistedState) => Object.values(s.inventory.consumables).reduce((n, v) => n + v, 0);
 const legendaryGear = (s: PersistedState) => s.inventory.gearOwned.filter((id) => SHOP.find((i) => i.id === id)?.rarity === 'legendary').length;
+const mythicGear = (s: PersistedState) => s.inventory.gearOwned.filter((id) => id.startsWith('g_mythic')).length;
+const bossDefeated = (s: PersistedState) => s.boss.defeated.length;
+const bossDamage = (s: PersistedState) => s.boss.totalDamage;
 
 const prog = (get: (s: PersistedState) => number, target: number) => (s: PersistedState) => ({
   current: Math.min(target, get(s)), target,
@@ -45,6 +48,13 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'streak_7', name: 'Constancia', description: '7 días perfectos seguidos', icon: '📅', category: 'general', test: (s) => s.profile.bestPerfectStreak >= 7, progress: prog((s) => s.profile.bestPerfectStreak, 7) },
   { id: 'streak_30', name: 'Inquebrantable', description: '30 días perfectos seguidos', icon: '🏆', category: 'general', test: (s) => s.profile.bestPerfectStreak >= 30, progress: prog((s) => s.profile.bestPerfectStreak, 30) },
   { id: 'streak_100', name: 'Leyenda de la disciplina', description: '100 días perfectos seguidos', icon: '👑', category: 'general', test: (s) => s.profile.bestPerfectStreak >= 100, progress: prog((s) => s.profile.bestPerfectStreak, 100) },
+  { id: 'boss_first', name: 'Cazador de jefes', description: 'Derrota a tu primer jefe', icon: '⚔️', category: 'general', test: (s) => bossDefeated(s) >= 1, progress: prog(bossDefeated, 1) },
+  { id: 'boss_3', name: 'Verdugo', description: 'Derrota a 3 jefes', icon: '🗡️', category: 'general', test: (s) => bossDefeated(s) >= 3, progress: prog(bossDefeated, 3) },
+  { id: 'boss_5', name: 'Azote de monstruos', description: 'Derrota a 5 jefes', icon: '⚔️', category: 'general', test: (s) => bossDefeated(s) >= 5, progress: prog(bossDefeated, 5) },
+  { id: 'boss_all', name: 'Pacificador', description: 'Derrota a los 10 jefes', icon: '🕊️', category: 'general', test: (s) => bossDefeated(s) >= 10, progress: prog(bossDefeated, 10) },
+  { id: 'boss_damage_1000', name: 'Golpe contundente', description: 'Inflige 1000 de daño a jefes', icon: '💥', category: 'general', test: (s) => bossDamage(s) >= 1000, progress: prog(bossDamage, 1000) },
+  { id: 'boss_damage_10000', name: 'Cataclismo', description: 'Inflige 10 000 de daño a jefes', icon: '🌋', category: 'general', test: (s) => bossDamage(s) >= 10000, progress: prog(bossDamage, 10000) },
+  { id: 'title_selected', name: 'Condecorado', description: 'Equipa un título', icon: '🎖️', category: 'general', test: (s) => Boolean(s.profile.title) },
 
   // Personaje
   { id: 'level_5', name: 'Aprendiz', description: 'Llega al nivel 5', icon: '⭐', category: 'personaje', test: (s) => s.profile.level >= 5, progress: prog((s) => s.profile.level, 5) },
@@ -52,6 +62,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'level_25', name: 'Leyenda', description: 'Llega al nivel 25', icon: '🏆', category: 'personaje', test: (s) => s.profile.level >= 25, progress: prog((s) => s.profile.level, 25) },
   { id: 'level_30', name: 'Maestro', description: 'Llega al nivel 30', icon: '💎', category: 'personaje', test: (s) => s.profile.level >= 30, progress: prog((s) => s.profile.level, 30) },
   { id: 'level_50', name: 'Inmortal', description: 'Llega al nivel 50', icon: '🌠', category: 'personaje', test: (s) => s.profile.level >= 50, progress: prog((s) => s.profile.level, 50) },
+  { id: 'level_75', name: 'Trascendido', description: 'Llega al nivel 75', icon: '🌌', category: 'personaje', test: (s) => s.profile.level >= 75, progress: prog((s) => s.profile.level, 75) },
   { id: 'skills_10', name: 'Practicante arcano', description: 'Usa 10 habilidades', icon: '✨', category: 'personaje', test: (s) => skillCount(s) >= 10, progress: prog(skillCount, 10) },
   { id: 'skills_50', name: 'Maestro de las artes', description: 'Usa 50 habilidades', icon: '🔮', category: 'personaje', test: (s) => skillCount(s) >= 50, progress: prog(skillCount, 50) },
   { id: 'hp_100', name: 'Corazón gigante', description: 'Alcanza 100 de vida máxima', icon: '❤️', category: 'personaje', test: (s) => s.profile.maxHp >= 100, progress: prog((s) => s.profile.maxHp, 100) },
@@ -80,6 +91,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'gold_10000', name: 'Tesoro real', description: 'Acumula 10000 de oro', icon: '🏦', category: 'economia', test: (s) => s.profile.gold >= 10000, progress: prog((s) => s.profile.gold, 10000) },
   { id: 'gems_5', name: 'Joyero', description: 'Acumula 5 gemas', icon: '💎', category: 'economia', test: (s) => s.profile.gems >= 5, progress: prog((s) => s.profile.gems, 5) },
   { id: 'gems_25', name: 'Joyas de familia', description: 'Acumula 25 gemas', icon: '💎', category: 'economia', test: (s) => s.profile.gems >= 25, progress: prog((s) => s.profile.gems, 25) },
+  { id: 'gems_50', name: 'Gemólogo', description: 'Acumula 50 gemas', icon: '💎', category: 'economia', test: (s) => s.profile.gems >= 50, progress: prog((s) => s.profile.gems, 50) },
+  { id: 'gems_100', name: 'Cámara del tesoro', description: 'Acumula 100 gemas', icon: '👑', category: 'economia', test: (s) => s.profile.gems >= 100, progress: prog((s) => s.profile.gems, 100) },
   { id: 'spend_1000', name: 'Comprador', description: 'Gasta 1000 de oro', icon: '🛒', category: 'economia', test: (s) => spent(s) >= 1000, progress: prog(spent, 1000) },
 
   // Mascotas
@@ -87,6 +100,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'first_mount', name: 'Jinete', description: 'Desbloquea tu primera montura', icon: '🐎', category: 'mascotas', test: (s) => s.inventory.mounts.length >= 1, progress: prog((s) => s.inventory.mounts.length, 1) },
   { id: 'collector', name: 'Coleccionista', description: 'Tiene 5 mascotas', icon: '🎒', category: 'mascotas', test: (s) => s.inventory.pets.length >= 5, progress: prog((s) => s.inventory.pets.length, 5) },
   { id: 'zoo', name: 'Zoológico', description: 'Tiene 10 mascotas', icon: '🦁', category: 'mascotas', test: (s) => s.inventory.pets.length >= 10, progress: prog((s) => s.inventory.pets.length, 10) },
+  { id: 'pets_15', name: 'Granja fantástica', description: 'Tiene 15 mascotas', icon: '🐾', category: 'mascotas', test: (s) => s.inventory.pets.length >= 15, progress: prog((s) => s.inventory.pets.length, 15) },
+  { id: 'mounts_10', name: 'Maestro de jinetes', description: 'Desbloquea 10 monturas', icon: '🐎', category: 'mascotas', test: (s) => s.inventory.mounts.length >= 10, progress: prog((s) => s.inventory.mounts.length, 10) },
   { id: 'mounts_5', name: 'Caballeriza', description: 'Desbloquea 5 monturas', icon: '🐎', category: 'mascotas', test: (s) => s.inventory.mounts.length >= 5, progress: prog((s) => s.inventory.mounts.length, 5) },
   { id: 'fed_100', name: 'Buen cuidador', description: 'Alimenta 100 veces a tus mascotas', icon: '🍖', category: 'mascotas', test: (s) => s.inventory.pets.reduce((n, p) => n + p.fed, 0) >= 100, progress: prog((s) => s.inventory.pets.reduce((n, p) => n + p.fed, 0), 100) },
   { id: 'legendary_pet', name: 'Mascota legendaria', description: 'Incuba una mascota con poción legendaria', icon: '🌈', category: 'mascotas', test: (s) => s.inventory.pets.some((p) => ['gold', 'purple', 'white', 'rainbow'].includes(p.potion)) },
@@ -99,6 +114,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'equipped', name: 'Listo para la batalla', description: 'Equipa 4 objetos', icon: '🛡️', category: 'tienda', test: (s) => Object.values(s.inventory.equipped).filter(Boolean).length >= 4 },
   { id: 'legendary_gear', name: 'Brillo propio', description: 'Posee 3 objetos legendarios', icon: '🌟', category: 'tienda', test: (s) => legendaryGear(s) >= 3, progress: prog(legendaryGear, 3) },
   { id: 'consumables_20', name: 'Botiquín', description: 'Acumula 20 consumibles', icon: '🧪', category: 'tienda', test: (s) => consumableCount(s) >= 20, progress: prog(consumableCount, 20) },
+  { id: 'mythic_gear', name: 'Portador de mitos', description: 'Posee 4 objetos míticos', icon: '🌟', category: 'tienda', test: (s) => mythicGear(s) >= 4, progress: prog(mythicGear, 4) },
+  { id: 'gear_40', name: 'Arsenal legendario', description: 'Posee 40 objetos de equipo', icon: '⚔️', category: 'tienda', test: (s) => s.inventory.gearOwned.length >= 40, progress: prog((s) => s.inventory.gearOwned.length, 40) },
 
   // Gimnasio
   { id: 'gym_first', name: 'Primer entrenamiento', description: 'Completa una sesión de gimnasio', icon: '🏋️', category: 'gimnasio', test: (s) => muscleSessions(s) >= 1, progress: prog(muscleSessions, 1) },
@@ -112,6 +129,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'gym_all_5', name: 'Simetría', description: 'Todos los músculos al nivel 5', icon: '⚖️', category: 'gimnasio', test: (s) => Object.values(s.gym.muscles).every((m) => m.level >= 5) },
   { id: 'gym_week', name: 'Semana fuerte', description: 'Entrena 4 días distintos', icon: '📊', category: 'gimnasio', test: (s) => gymDays(s) >= 4, progress: prog(gymDays, 4) },
   { id: 'gym_month', name: 'Constancia muscular', description: 'Entrena 20 días distintos', icon: '🗓️', category: 'gimnasio', test: (s) => gymDays(s) >= 20, progress: prog(gymDays, 20) },
+  { id: 'gym_100', name: 'Cultura del esfuerzo', description: 'Completa 100 sesiones de gimnasio', icon: '🏆', category: 'gimnasio', test: (s) => muscleSessions(s) >= 100, progress: prog(muscleSessions, 100) },
+  { id: 'gym_5000xp', name: 'Hipertrofia legendaria', description: 'Acumula 5000 XP muscular', icon: '🦍', category: 'gimnasio', test: (s) => muscleXp(s) >= 5000, progress: prog(muscleXp, 5000) },
 ];
 
 export const achievementById = (id: string) => ACHIEVEMENTS.find((a) => a.id === id);

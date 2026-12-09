@@ -14,6 +14,7 @@ export interface ShopItem {
   name: string;
   kind: ItemKind;
   price: number;
+  currency?: 'gold' | 'gems';
   icon: string;
   description: string;
   rarity: Rarity;
@@ -40,6 +41,8 @@ export const SETS: GearSet[] = [
   { id: 'set_shadow', name: 'Conjunto de la sombra', items: ['g_head_2', 'g_armor_2', 'g_shield_2', 'g_weapon_10'], bonus: { xp: 12, gold: 25 } },
   { id: 'set_healer', name: 'Conjunto del sanador', items: ['g_head_3', 'g_armor_2', 'g_shield_2', 'g_weapon_11'], bonus: { hp: 30, mana: 25 } },
   { id: 'set_titan', name: 'Conjunto del titán', items: ['g_head_2', 'g_armor_5', 'g_shield_4', 'g_weapon_9'], bonus: { xp: 18, hp: 35 } },
+  { id: 'set_mythic', name: 'Conjunto mítico', items: ['g_mythic_head', 'g_mythic_armor', 'g_mythic_shield', 'g_mythic_weapon'], bonus: { xp: 60, gold: 30, hp: 80, mana: 50 } },
+  { id: 'set_stellar', name: 'Conjunto estelar', items: ['g_gem_shield', 'g_gem_weapon'], bonus: { xp: 20, mana: 30 } },
 ];
 
 export const RARITY_LABELS: Record<Rarity, string> = {
@@ -47,6 +50,7 @@ export const RARITY_LABELS: Record<Rarity, string> = {
   rare: 'Raro',
   epic: 'Épico',
   legendary: 'Legendario',
+  mythic: 'Mítico',
 };
 
 export const RARITY_COLORS: Record<Rarity, string> = {
@@ -54,6 +58,7 @@ export const RARITY_COLORS: Record<Rarity, string> = {
   rare: '#4aa8ff',
   epic: '#b06bff',
   legendary: '#f5a623',
+  mythic: '#ff4fa3',
 };
 
 export const SHOP: ShopItem[] = [
@@ -169,6 +174,31 @@ export const SHOP: ShopItem[] = [
   { id: 'consumable_gold_boost', name: 'Dedo de oro', kind: 'consumable', key: 'goldBoost', price: 120, rarity: 'epic', icon: '🪙', description: 'Duplica el oro de tus próximas 5 tareas.' },
   { id: 'consumable_damage_shield', name: 'Escudo protector', kind: 'consumable', key: 'damageShield', price: 90, rarity: 'rare', icon: '🛡️', description: '+25 de escudo.' },
   { id: 'consumable_gym_ticket', name: 'Boleto de gimnasio', kind: 'consumable', key: 'gymTicket', price: 140, rarity: 'epic', icon: '🏋️', description: '+60 XP al músculo más débil.' },
+  { id: 'consumable_boss_bomb', name: 'Bomba de jefe', kind: 'consumable', key: 'bossBomb', price: 200, rarity: 'epic', icon: '💣', description: 'Inflige 250 de daño al jefe actual.' },
+
+  // ---- Tier mítico (oro) ----
+  { id: 'g_mythic_head', name: 'Corona del infinito', kind: 'gear', slot: 'head', price: 6000, level: 40, rarity: 'mythic', icon: '👑', description: '+40 XP, +50 HP, +40 mana · Conjunto mítico', bonuses: { xp: 40, hp: 50, mana: 40 }, set: 'set_mythic' },
+  { id: 'g_mythic_armor', name: 'Armadura del cosmos', kind: 'gear', slot: 'armor', price: 6500, level: 40, rarity: 'mythic', icon: '🌌', description: '+80 HP, +30 XP · Conjunto mítico', bonuses: { hp: 80, xp: 30 }, set: 'set_mythic' },
+  { id: 'g_mythic_shield', name: 'Bastión del infinito', kind: 'gear', slot: 'shield', price: 5500, level: 40, rarity: 'mythic', icon: '🛡️', description: '+60 HP, +30 mana · Conjunto mítico', bonuses: { hp: 60, mana: 30 }, set: 'set_mythic' },
+  { id: 'g_mythic_weapon', name: 'Filo del infinito', kind: 'gear', slot: 'weapon', price: 7000, level: 40, rarity: 'mythic', icon: '⚔️', description: '+60 XP, +30 oro · Conjunto mítico', bonuses: { xp: 60, gold: 30 }, set: 'set_mythic' },
+
+  // ---- Equipo con gemas ----
+  { id: 'g_gem_weapon', name: 'Lanza estelar', kind: 'gear', slot: 'weapon', price: 10, currency: 'gems', level: 20, rarity: 'legendary', icon: '🌟', description: '+30 XP, +20 mana · Conjunto estelar', bonuses: { xp: 30, mana: 20 }, set: 'set_stellar' },
+  { id: 'g_gem_shield', name: 'Bastión estelar', kind: 'gear', slot: 'shield', price: 8, currency: 'gems', level: 20, rarity: 'legendary', icon: '🔰', description: '+50 HP, +15 mana · Conjunto estelar', bonuses: { hp: 50, mana: 15 }, set: 'set_stellar' },
+
+  // ---- Exclusivo de gemas: mascotas ----
+  { id: 'gem_egg_griffin', name: 'Huevo de grifo', kind: 'egg', key: 'griffin', price: 6, currency: 'gems', rarity: 'epic', icon: '🥚', description: 'Incuba un grifo.' },
+  { id: 'gem_egg_cosmic', name: 'Huevo cósmico', kind: 'egg', key: 'cosmic', price: 8, currency: 'gems', rarity: 'legendary', icon: '🥚', description: 'Incuba una criatura cósmica.' },
+  { id: 'gem_egg_panda', name: 'Huevo de panda', kind: 'egg', key: 'panda', price: 5, currency: 'gems', rarity: 'epic', icon: '🥚', description: 'Incuba un panda.' },
+  { id: 'gem_pot_aurora', name: 'Poción aurora', kind: 'hatchingPotion', key: 'aurora', price: 5, currency: 'gems', rarity: 'legendary', icon: '🌠', description: 'Cría una mascota aurora.' },
+  { id: 'gem_pot_obsidian', name: 'Poción obsidiana', kind: 'hatchingPotion', key: 'obsidian', price: 4, currency: 'gems', rarity: 'epic', icon: '🖤', description: 'Cría una mascota de obsidiana.' },
+
+  // ---- Exclusivo de gemas: consumibles ----
+  { id: 'gem_consumable_hero', name: 'Elixir del héroe', kind: 'consumable', key: 'heroElixir', price: 5, currency: 'gems', rarity: 'legendary', icon: '🧴', description: '+150 XP al instante.' },
+  { id: 'gem_consumable_treasure', name: 'Cofre enjoyado', kind: 'consumable', key: 'treasure', price: 5, currency: 'gems', rarity: 'legendary', icon: '🧰', description: '+300 oro al instante.' },
+  { id: 'gem_consumable_barrier', name: 'Barrera arcana', kind: 'consumable', key: 'barrier', price: 4, currency: 'gems', rarity: 'epic', icon: '🔮', description: '+100 de escudo.' },
+  { id: 'gem_consumable_fury', name: 'Furia estelar', kind: 'consumable', key: 'fury', price: 6, currency: 'gems', rarity: 'legendary', icon: '💥', description: '+10 de combo y +50 XP.' },
+  { id: 'gem_consumable_phoenix', name: 'Fénix interior', kind: 'consumable', key: 'phoenix', price: 8, currency: 'gems', rarity: 'mythic', icon: '🔥', description: 'Restaura toda la vida y +100 de escudo.' },
 ];
 
 export const itemById = (id: string) => SHOP.find((i) => i.id === id);

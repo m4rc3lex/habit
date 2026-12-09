@@ -4,6 +4,7 @@ import { useGame, gearBonuses } from '../store/store';
 import { CLASSES, DIFFICULTY, levelProgress, xpToNext } from '../game/constants';
 import { skillsFor } from '../game/skills';
 import { itemById, SHOP, SLOT_LABELS } from '../game/shop';
+import { TITLES, titleById, unlockedTitles } from '../game/titles';
 import type { ClassId, GearSlot } from '../store/types';
 import { playSound } from '../utils/audio';
 
@@ -14,11 +15,15 @@ export function CharacterView() {
   const inventory = useGame((s) => s.inventory);
   const settings = useGame((s) => s.settings);
   const setClass = useGame((s) => s.setClass);
+  const setTitle = useGame((s) => s.setTitle);
   const useSkill = useGame((s) => s.useSkill);
   const useConsumable = useGame((s) => s.useConsumable);
   const equipGear = useGame((s) => s.equipGear);
   const bonuses = gearBonuses(inventory);
   const skills = skillsFor(profile.class);
+  const snapshot = useGame.getState();
+  const unlocked = unlockedTitles(snapshot);
+  const currentTitle = titleById(profile.title);
   const sfx = () => playSound('purchase', settings.sound, settings.volume);
 
   return (
@@ -55,6 +60,13 @@ export function CharacterView() {
           <div className="hint" style={{ marginTop: 12 }}>
             Dificultades: {(Object.keys(DIFFICULTY) as (keyof typeof DIFFICULTY)[]).map((d) => `${DIFFICULTY[d].label} ${DIFFICULTY[d].xp} XP`).join(' · ')}
           </div>
+          <h3 style={{ marginTop: 16, marginBottom: 8, color: 'var(--muted)' }}>Título</h3>
+          <div className="field" style={{ maxWidth: 320 }}>
+            <select value={profile.title || ''} onChange={(e) => setTitle(e.target.value || null)}>
+              {unlocked.map((t) => <option key={t.id} value={t.id}>{t.icon} {t.name}</option>)}
+            </select>
+            <span className="hint">{currentTitle?.description || 'Elige un título ganado con tus hazañas.'}</span>
+          </div>
           <h3 style={{ marginTop: 16, marginBottom: 8, color: 'var(--muted)' }}>Consumibles</h3>
           <div className="grid three" style={{ gap: 8 }}>
             {SHOP.filter((i) => i.kind === 'consumable').map((item) => {
@@ -73,6 +85,27 @@ export function CharacterView() {
           </div>
         </Panel>
       </div>
+
+      <Panel title="Títulos" subtitle={`Has desbloqueado ${unlocked.length} de ${TITLES.length}. Cada hazaña deja huella en tu leyenda.`}>
+        <div className="grid three" style={{ gap: 8 }}>
+          {TITLES.map((t) => {
+            const has = unlocked.some((u) => u.id === t.id);
+            const active = profile.title === t.id;
+            return (
+              <div key={t.id} className="item-card" style={{ opacity: has ? 1 : 0.45, borderColor: active ? 'var(--gold)' : undefined }}>
+                <div className="row" style={{ justifyContent: 'space-between' }}>
+                  <div className="item-icon">{has ? t.icon : '🔒'}</div>
+                  <span className="tag">{active ? 'Equipado' : has ? 'Disponible' : 'Bloqueado'}</span>
+                </div>
+                <div className="item-name">{t.name}</div>
+                <div className="item-desc">{t.description}</div>
+                <button className={`btn small ${active ? 'success' : ''}`} disabled={!has || active}
+                  onClick={() => { setTitle(t.id); sfx(); }}>{active ? 'En uso' : 'Equipar'}</button>
+              </div>
+            );
+          })}
+        </div>
+      </Panel>
 
       <Panel title={`Habilidades de ${CLASSES[profile.class].name}`} subtitle="Cada habilidad consume mana. La mana se recupera con tareas y al amanecer.">
         <div className="grid three">

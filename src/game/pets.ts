@@ -17,6 +17,9 @@ export const EGG_NAMES: Record<string, string> = {
   snake: 'Serpiente',
   iceDragon: 'Dragón de hielo',
   deer: 'Ciervo',
+  griffin: 'Grifo',
+  cosmic: 'Cósmico',
+  panda: 'Panda',
 };
 
 export const POTION_NAMES: Record<string, string> = {
@@ -31,6 +34,8 @@ export const POTION_NAMES: Record<string, string> = {
   orange: 'Naranja',
   cyan: 'Cian',
   rainbow: 'Arcoíris',
+  aurora: 'Aurora',
+  obsidian: 'Obsidiana',
 };
 
 export const POTION_COLORS: Record<string, string> = {
@@ -45,6 +50,8 @@ export const POTION_COLORS: Record<string, string> = {
   orange: '#ff9f43',
   cyan: '#4fd1c5',
   rainbow: 'linear-gradient(90deg,#ff5f6d,#ffc371,#4fd1c5,#8b6cff)',
+  aurora: 'linear-gradient(135deg,#5bd68b,#4fd1c5,#8b6cff)',
+  obsidian: '#2b2b3a',
 };
 
 export const FOOD_VALUE: Record<string, number> = {
@@ -102,10 +109,14 @@ export const MOUNTS: { id: string; egg: string; name: string; icon: string }[] =
   { id: 'mount_snake', egg: 'snake', name: 'Serpiente', icon: '🐍' },
   { id: 'mount_iceDragon', egg: 'iceDragon', name: 'Dragón de hielo', icon: '🐲' },
   { id: 'mount_deer', egg: 'deer', name: 'Ciervo', icon: '🦌' },
+  { id: 'mount_griffin', egg: 'griffin', name: 'Grifo', icon: '🦅' },
+  { id: 'mount_cosmic', egg: 'cosmic', name: 'Cósmico', icon: '🌌' },
+  { id: 'mount_panda', egg: 'panda', name: 'Panda', icon: '🐼' },
 ];
 
 export const EGG_EMOJI: Record<string, string> = {
   dragon: '🐉', phoenix: '🔥', wolf: '🐺', fox: '🦊', unicorn: '🦄', slime: '🟢',
   tiger: '🐯', turtle: '🐢', owl: '🦉', cat: '🐈', lion: '🦁', bear: '🐻',
   rabbit: '🐇', penguin: '🐧', dolphin: '🐬', snake: '🐍', iceDragon: '🐲', deer: '🦌',
+  griffin: '🦅', cosmic: '🌌', panda: '🐼',
 };

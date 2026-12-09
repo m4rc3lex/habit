@@ -3,7 +3,7 @@ export type TaskType = 'habit' | 'daily' | 'todo' | 'reward';
 export type ClassId = 'warrior' | 'mage' | 'rogue' | 'cleric';
 export type ThemeId = 'pixel' | 'modern';
 export type GearSlot = 'head' | 'armor' | 'shield' | 'weapon';
-export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
 
 export type MuscleId =
   | 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'abs'
@@ -69,6 +69,36 @@ export interface GymState {
   sessionStartedAt: number | null;
 }
 
+export interface BossInstance {
+  templateId: string;
+  name: string;
+  icon: string;
+  description: string;
+  tier: number;
+  hp: number;
+  maxHp: number;
+  attack: number;
+  rewardGold: number;
+  rewardXp: number;
+  rewardGems: number;
+  titleId?: string;
+  startedAt: string;
+}
+
+export interface BossLogEntry {
+  id: string;
+  date: string;
+  amount: number;
+  text: string;
+}
+
+export interface BossState {
+  active: BossInstance | null;
+  defeated: string[];
+  totalDamage: number;
+  log: BossLogEntry[];
+}
+
 export interface RepeatRule {
   monday: boolean;
   tuesday: boolean;
@@ -120,6 +150,7 @@ export interface Task {
 
 export interface Profile {
   name: string;
+  title: string | null;
   class: ClassId;
   level: number;
   xp: number;
@@ -232,4 +263,5 @@ export interface PersistedState {
   achievements: string[];
   settings: Settings;
   gym: GymState;
+  boss: BossState;
 }

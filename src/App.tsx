@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  BarChart3, CheckSquare, Dumbbell, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, User,
+  BarChart3, CheckSquare, Dumbbell, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, Swords, User,
 } from 'lucide-react';
 import { useGame } from './store/store';
 import { CLASSES, levelProgress, xpToNext } from './game/constants';
@@ -13,13 +13,16 @@ import { SettingsView } from './components/SettingsView';
 import { ShopView } from './components/ShopView';
 import { StatsView } from './components/StatsView';
 import { DailiesView, HabitsView, RewardsView, TodosView } from './components/TaskViews';
+import { AdventureView } from './components/AdventureView';
 import { Overlays } from './components/Overlays';
+import { titleById } from './game/titles';
 
-type ViewId = 'tasks' | 'character' | 'shop' | 'pets' | 'gym' | 'stats' | 'settings';
+type ViewId = 'tasks' | 'character' | 'adventure' | 'shop' | 'pets' | 'gym' | 'stats' | 'settings';
 
 const NAV: { id: ViewId; label: string; icon: typeof CheckSquare }[] = [
   { id: 'tasks', label: 'Tareas', icon: CheckSquare },
   { id: 'character', label: 'Personaje', icon: User },
+  { id: 'adventure', label: 'Aventura', icon: Swords },
   { id: 'shop', label: 'Tienda', icon: ShoppingBag },
   { id: 'pets', label: 'Mascotas', icon: PawPrint },
   { id: 'gym', label: 'Gimnasio', icon: Dumbbell },
@@ -37,7 +40,8 @@ const TABS: { id: TaskType; label: string; icon: string }[] = [
 const TITLES: Record<ViewId, { title: string; sub: string }> = {
   tasks: { title: 'Tus tareas', sub: 'Pequeñas acciones, grandes recompensas. Completa tareas para subir de nivel.' },
   character: { title: 'Tu personaje', sub: 'Equípate, elige una clase y usa tus habilidades para ayudarte en el día a día.' },
-  shop: { title: 'Tienda', sub: 'Gasta tu oro en equipo, huevos, pociones y comida.' },
+  adventure: { title: 'Aventura', sub: 'Cada tarea que completas debilita a un jefe. Derrótalos todos y desafía al vacío.' },
+  shop: { title: 'Tienda', sub: 'Gasta tu oro y tus gemas en equipo, huevos, pociones y comida.' },
   pets: { title: 'Mascotas y monturas', sub: 'Incuba, alimenta y cabalga a tus compañeros.' },
   gym: { title: 'Gimnasio', sub: 'Entrena, refuerza tus zonas débiles y haz crecer cada músculo.' },
   stats: { title: 'Estadísticas', sub: 'Mira tu progreso, misiones y logros.' },
@@ -79,6 +83,7 @@ export default function App() {
         <div className="side-hero">
           <div className="side-hero-label">Nivel {profile.level} · {CLASSES[profile.class].name}</div>
           <div className="side-hero-name">{profile.name}</div>
+          {profile.title && <div className="side-hero-title">{titleById(profile.title)?.icon} {titleById(profile.title)?.name}</div>}
           <Bar value={profile.xp} max={xpToNext(profile.level)} color="var(--accent-2)" label="XP" right={`${levelProgress(profile.level, profile.xp)}%`} />
         </div>
       </aside>
@@ -120,6 +125,7 @@ export default function App() {
             </>
           )}
           {view === 'character' && <CharacterView />}
+          {view === 'adventure' && <AdventureView />}
           {view === 'shop' && <ShopView />}
           {view === 'pets' && <PetsView />}
           {view === 'gym' && <GymView />}

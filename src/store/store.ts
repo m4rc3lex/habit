@@ -10,11 +10,13 @@ import { SKILLS, type Skill } from '../game/skills';
 import { ACHIEVEMENTS, type Achievement } from '../game/achievements';
 import { QUEST_TEMPLATES } from '../game/quests';
 import { FOOD_VALUE, petName } from '../game/pets';
+import { bossDamage, spawnBoss } from '../game/bosses';
 import { addDays, diffDays, isScheduled, prettyDate, today } from '../utils/date';
 import { uid } from '../utils/id';
 import { makeTask } from './factory';
 import { defaults, isPersisted, normalizeState, serializeState, starterState, STATE_VERSION } from './migrations';
 import type {
+  BossState,
   ClassId,
   DailySnapshot,
   GymExercise,
@@ -69,6 +71,7 @@ export interface GameState extends RuntimeState {
   finishSession: (note?: string) => void;
   cancelSession: () => void;
   setClass: (id: ClassId) => void;
+  setTitle: (id: string | null) => void;
   runCron: () => void;
   updateSettings: (patch: Partial<Settings>) => void;
   setProfileName: (name: string) => void;
@@ -233,6 +236,7 @@ function pickPersisted(s: PersistedState): PersistedState {
     achievements: s.achievements,
     settings: s.settings,
     gym: s.gym,
+    boss: s.boss,
   };
 }
 
@@ -243,6 +247,42 @@ function questRewards(p: Profile, q: Quest): Profile {
     gold: boosted.profile.gold + q.rewardGold,
     gems: boosted.profile.gems + q.rewardGem,
   };
+}
+
+interface BossHitResult {
+  boss: BossState;
+  profile: Profile;
+  logs: LogEntry[];
+  toasts: Toast[];
+}
+
+/** Aplica daño al jefe activo y resuelve su derrota, recompensas y relevo. */
+function hitBoss(boss: BossState, profile: Profile, xp: number, date: string): BossHitResult {
+  if (!boss.active || xp <= 0) return { boss, profile, logs: [], toasts: [] };
+  const amount = bossDamage(xp);
+  const active = { ...boss.active, hp: Math.max(0, boss.active.hp - amount) };
+  const log = [...boss.log, { id: uid(), date, amount, text: `${active.name}: −${amount} HP` }].slice(-120);
+  let p = profile;
+  const logs: LogEntry[] = [];
+  const toasts: Toast[] = [];
+  let next: BossState = { ...boss, active, totalDamage: boss.totalDamage + amount, log };
+  if (active.hp <= 0) {
+    const xpRes = applyXp(p, active.rewardXp);
+    p = {
+      ...xpRes.profile,
+      gold: xpRes.profile.gold + active.rewardGold,
+      gems: xpRes.profile.gems + active.rewardGems,
+    };
+    logs.push(logEntry('xp', `¡Jefe derrotado: ${active.name}!`, date, active.rewardXp));
+    logs.push(logEntry('gold', `Recompensa de ${active.name}`, date, active.rewardGold));
+    toasts.push(toast('⚔️ ¡Jefe derrotado!', `${active.name} ha caído. +${active.rewardGold} oro · +${active.rewardXp} XP · +${active.rewardGems} gemas.`, 'achievement'));
+    if (xpRes.levelUps > 0) toasts.push(toast('¡Subida de nivel!', `Ahora eres nivel ${p.level}.`, 'level'));
+    const defeated = [...boss.defeated, active.templateId];
+    const spawned = spawnBoss(defeated);
+    next = { active: spawned, defeated, totalDamage: next.totalDamage, log };
+    toasts.push(toast('👹 Nuevo jefe', `${spawned.name} · ${spawned.maxHp} HP. Sigue completando tareas para derrotarlo.`, 'info'));
+  }
+  return { boss: next, profile: p, logs, toasts };
 }
 
 // ---------- store ----------
@@ -307,6 +347,10 @@ export const useGame = create<GameState>()(
           p = { ...dmg.profile, combo: 0, criticalStreak: 0 };
           if (dmg.fainted) p = applyXp(p, -Math.floor(p.xp * 0.1)).profile;
         }
+        const hit = positive
+          ? hitBoss(s.boss, p, xpResult.gained, date)
+          : { boss: s.boss, profile: p, logs: [] as LogEntry[], toasts: [] as Toast[] };
+        p = hit.profile;
         const tasks = s.tasks.map((t) => t.id === id
           ? {
               ...t,
@@ -318,7 +362,7 @@ export const useGame = create<GameState>()(
           : t);
         let q = advanceQuests(s.quests, 'habits', positive ? 1 : 0);
         const finished: Quest[] = [...q.finished];
-        let logs = addLogs(s.logs, [logEntry(positive ? 'xp' : 'damage', `${positive ? '+' : '−'} ${task.text}`, date, positive ? xpResult.gained : base.damage)]);
+        let logs = addLogs(s.logs, [logEntry(positive ? 'xp' : 'damage', `${positive ? '+' : '−'} ${task.text}`, date, positive ? xpResult.gained : base.damage), ...hit.logs]);
         if (xpResult.levelUps > 0) {
           logs = addLogs(logs, [logEntry('level', `¡Nivel ${p.level} alcanzado!`, date)]);
           const levelQuests = advanceQuests(q.quests, 'levels', xpResult.levelUps);
@@ -326,7 +370,7 @@ export const useGame = create<GameState>()(
           finished.push(...levelQuests.finished);
         }
         finished.forEach((fq) => { p = questRewards(p, fq); });
-        let toasts: Toast[] = [...s.toasts];
+        let toasts: Toast[] = [...s.toasts, ...hit.toasts];
         if (xpResult.levelUps > 0) toasts.push(toast('¡Subida de nivel!', `Ahora eres nivel ${p.level}. ¡Sigue así!`, 'level'));
         finished.forEach((fq) => toasts.push(toast('🎯 Misión cumplida', fq.title, 'success')));
         let floats = s.floats;
@@ -337,13 +381,14 @@ export const useGame = create<GameState>()(
           floats = addFloat(floats, `−${base.damage} HP`, 'damage');
         }
         if (crit) floats = addFloat(floats, '¡CRÍTICO!', 'xp');
-        const next: PersistedState = { ...s, profile: p, tasks, logs, quests: q.quests, history: updateSnapshot(s.history, date, { xp: (s.history.find((h) => h.date === date)?.xp || 0) + xpResult.gained, hp: p.hp }) };
+        const next: PersistedState = { ...s, profile: p, tasks, logs, quests: q.quests, boss: hit.boss, history: updateSnapshot(s.history, date, { xp: (s.history.find((h) => h.date === date)?.xp || 0) + xpResult.gained, hp: p.hp }) };
         const fin = finalize(next, s);
         return {
           profile: fin.profile,
           tasks,
           logs: fin.logs,
           quests: q.quests,
+          boss: hit.boss,
           achievements: fin.achievements,
           history: next.history,
           toasts: [...toasts, ...fin.toasts].slice(-8),
@@ -366,6 +411,8 @@ export const useGame = create<GameState>()(
         p = { ...p, gold: p.gold + gainedGold + b.gold, combo: p.combo + 1, xpBoostTasks: boosted ? s.profile.xpBoostTasks - 1 : p.xpBoostTasks };
         p = restoreMana(p, 5);
         if (p.combo > p.bestCombo) p.bestCombo = p.combo;
+        const hit = hitBoss(s.boss, p, gainedXp, date);
+        p = hit.profile;
         const yesterday = addDays(date, -1);
         const continuing = task.completedDates.includes(yesterday);
         const streak = continuing || task.streak === 0 ? task.streak + 1 : 1;
@@ -379,7 +426,7 @@ export const useGame = create<GameState>()(
           : t);
         let q = advanceQuests(s.quests, 'dailies', 1);
         const finished: Quest[] = [...q.finished];
-        let logs = addLogs(s.logs, [logEntry('xp', `Diaria: ${task.text}`, date, gainedXp)]);
+        let logs = addLogs(s.logs, [logEntry('xp', `Diaria: ${task.text}`, date, gainedXp), ...hit.logs]);
         if (p.level > s.profile.level) {
           logs = addLogs(logs, [logEntry('level', `¡Nivel ${p.level} alcanzado!`, date)]);
           const levelQuests = advanceQuests(q.quests, 'levels', p.level - s.profile.level);
@@ -387,17 +434,18 @@ export const useGame = create<GameState>()(
           finished.push(...levelQuests.finished);
         }
         finished.forEach((fq) => { p = questRewards(p, fq); });
-        let toasts: Toast[] = [...s.toasts];
+        let toasts: Toast[] = [...s.toasts, ...hit.toasts];
         if (streak >= 3) toasts.push(toast(`🔥 Racha de ${streak}`, task.text, 'success'));
         if (p.level > s.profile.level) toasts.push(toast('¡Subida de nivel!', `Ahora eres nivel ${p.level}.`, 'level'));
         finished.forEach((fq) => toasts.push(toast('🎯 Misión cumplida', fq.title, 'success')));
-        const next: PersistedState = { ...s, profile: p, tasks, logs, quests: q.quests, history: updateSnapshot(s.history, date, { xp: (s.history.find((h) => h.date === date)?.xp || 0) + gainedXp, hp: p.hp, completed: (s.history.find((h) => h.date === date)?.completed || 0) + 1 }) };
+        const next: PersistedState = { ...s, profile: p, tasks, logs, quests: q.quests, boss: hit.boss, history: updateSnapshot(s.history, date, { xp: (s.history.find((h) => h.date === date)?.xp || 0) + gainedXp, hp: p.hp, completed: (s.history.find((h) => h.date === date)?.completed || 0) + 1 }) };
         const fin = finalize(next, s);
         return {
           profile: fin.profile,
           tasks,
           logs: fin.logs,
           quests: q.quests,
+          boss: hit.boss,
           achievements: fin.achievements,
           history: next.history,
           toasts: [...toasts, ...fin.toasts].slice(-8),
@@ -435,12 +483,14 @@ export const useGame = create<GameState>()(
         p = { ...p, gold: p.gold + gainedGold, combo: p.combo + 1, xpBoostTasks: boosted ? s.profile.xpBoostTasks - 1 : p.xpBoostTasks };
         p = restoreMana(p, 1);
         if (p.combo > p.bestCombo) p.bestCombo = p.combo;
+        const hit = hitBoss(s.boss, p, gainedXp, date);
+        p = hit.profile;
         const tasks = s.tasks.map((t) => t.id === id
           ? { ...t, completed: true, completedAt: Date.now(), history: [...t.history, { date, xp: gainedXp, gold: gainedGold, hp: p.hp, text: 'Pendiente completado' }] }
           : t);
         let q = advanceQuests(s.quests, 'todos', 1);
         const finished: Quest[] = [...q.finished];
-        let logs = addLogs(s.logs, [logEntry('xp', `Pendiente: ${task.text}`, date, gainedXp)]);
+        let logs = addLogs(s.logs, [logEntry('xp', `Pendiente: ${task.text}`, date, gainedXp), ...hit.logs]);
         if (p.level > s.profile.level) {
           logs = addLogs(logs, [logEntry('level', `¡Nivel ${p.level} alcanzado!`, date)]);
           const levelQuests = advanceQuests(q.quests, 'levels', p.level - s.profile.level);
@@ -448,16 +498,17 @@ export const useGame = create<GameState>()(
           finished.push(...levelQuests.finished);
         }
         finished.forEach((fq) => { p = questRewards(p, fq); });
-        const toasts: Toast[] = [...s.toasts];
+        const toasts: Toast[] = [...s.toasts, ...hit.toasts];
         if (p.level > s.profile.level) toasts.push(toast('¡Subida de nivel!', `Ahora eres nivel ${p.level}.`, 'level'));
         finished.forEach((fq) => toasts.push(toast('🎯 Misión cumplida', fq.title, 'success')));
-        const next: PersistedState = { ...s, profile: p, tasks, logs, quests: q.quests, history: updateSnapshot(s.history, date, { xp: (s.history.find((h) => h.date === date)?.xp || 0) + gainedXp, hp: p.hp, completed: (s.history.find((h) => h.date === date)?.completed || 0) + 1 }) };
+        const next: PersistedState = { ...s, profile: p, tasks, logs, quests: q.quests, boss: hit.boss, history: updateSnapshot(s.history, date, { xp: (s.history.find((h) => h.date === date)?.xp || 0) + gainedXp, hp: p.hp, completed: (s.history.find((h) => h.date === date)?.completed || 0) + 1 }) };
         const fin = finalize(next, s);
         return {
           profile: fin.profile,
           tasks,
           logs: fin.logs,
           quests: q.quests,
+          boss: hit.boss,
           achievements: fin.achievements,
           history: next.history,
           toasts: [...toasts, ...fin.toasts].slice(-8),
@@ -501,7 +552,12 @@ export const useGame = create<GameState>()(
         if (!item) return {};
         if (s.profile.level < (item.level || 1)) return { toasts: [...s.toasts, toast('Nivel insuficiente', `Necesitas nivel ${item.level}.`, 'damage')] };
         if (item.class && item.class !== s.profile.class) return { toasts: [...s.toasts, toast('Clase incorrecta', 'Este objeto es exclusivo de otra clase.', 'damage')] };
-        if (s.profile.gold < item.price) return { toasts: [...s.toasts, toast('Oro insuficiente', `Te faltan ${item.price - s.profile.gold} de oro.`, 'damage')] };
+        const currency = item.currency || 'gold';
+        if (currency === 'gems') {
+          if (s.profile.gems < item.price) return { toasts: [...s.toasts, toast('Gemas insuficientes', `Te faltan ${item.price - s.profile.gems} gemas.`, 'damage')] };
+        } else if (s.profile.gold < item.price) {
+          return { toasts: [...s.toasts, toast('Oro insuficiente', `Te faltan ${item.price - s.profile.gold} de oro.`, 'damage')] };
+        }
         const date = today(s.settings.cronHour);
         const inv: Inventory = {
           ...s.inventory,
@@ -525,8 +581,10 @@ export const useGame = create<GameState>()(
             [item.key]: (s.inventory.consumables[item.key] || 0) + 1,
           };
         }
-        const p = { ...s.profile, gold: s.profile.gold - item.price };
-        const next: PersistedState = { ...s, profile: p, inventory: inv, logs: addLogs(s.logs, [logEntry('purchase', `Comprado: ${item.name}`, date, -item.price)]) };
+        const p = currency === 'gems'
+          ? { ...s.profile, gems: s.profile.gems - item.price }
+          : { ...s.profile, gold: s.profile.gold - item.price };
+        const next: PersistedState = { ...s, profile: p, inventory: inv, logs: addLogs(s.logs, [logEntry('purchase', `Comprado: ${item.name}`, date, currency === 'gold' ? -item.price : undefined)]) };
         const fin = finalize(next, s);
         return {
           profile: fin.profile,
@@ -635,18 +693,21 @@ export const useGame = create<GameState>()(
         if (e.hp) {
           p = e.hp > 0 ? heal(p, e.hp) : applyDamage(p, -e.hp).profile;
         }
+        const hit = hitBoss(s.boss, p, e.xp || 0, date);
+        p = hit.profile;
         let q = levelUps > 0 ? advanceQuests(s.quests, 'levels', levelUps) : { quests: s.quests, finished: [] as Quest[] };
         q.finished.forEach((fq) => { p = questRewards(p, fq); });
-        let toasts: Toast[] = [...s.toasts, toast(`✨ ${skill.name}`, skill.description, 'success')];
+        let toasts: Toast[] = [...s.toasts, toast(`✨ ${skill.name}`, skill.description, 'success'), ...hit.toasts];
         if (levelUps > 0) toasts.push(toast('¡Subida de nivel!', `Ahora eres nivel ${p.level}.`, 'level'));
         q.finished.forEach((fq) => toasts.push(toast('🎯 Misión cumplida', fq.title, 'success')));
-        const logs = addLogs(s.logs, [logEntry('xp', `Habilidad: ${skill.name}`, date, e.xp)]);
-        const next: PersistedState = { ...s, profile: p, logs, quests: q.quests, history: updateSnapshot(s.history, date, { hp: p.hp }) };
+        const logs = addLogs(s.logs, [logEntry('xp', `Habilidad: ${skill.name}`, date, e.xp), ...hit.logs]);
+        const next: PersistedState = { ...s, profile: p, logs, quests: q.quests, boss: hit.boss, history: updateSnapshot(s.history, date, { hp: p.hp }) };
         const fin = finalize(next, s);
         return {
           profile: fin.profile,
           logs: fin.logs,
           quests: q.quests,
+          boss: hit.boss,
           achievements: fin.achievements,
           history: next.history,
           toasts: [...toasts, ...fin.toasts].slice(-8),
@@ -659,6 +720,9 @@ export const useGame = create<GameState>()(
         const item = SHOP.find((i) => i.kind === 'consumable' && i.key === key);
         let p: Profile = { ...s.profile };
         let gym = s.gym;
+        let boss = s.boss;
+        let bossLogs: LogEntry[] = [];
+        let bossToasts: Toast[] = [];
         let message = '';
         let questProgress = 0;
         switch (key) {
@@ -703,6 +767,23 @@ export const useGame = create<GameState>()(
             message = `+60 XP muscular en ${weakest.name}`;
             break;
           }
+          case 'heroElixir':
+            p = applyXp(p, 150).profile; message = '+150 XP'; break;
+          case 'treasure':
+            p = { ...p, gold: p.gold + 300 }; message = '+300 oro'; break;
+          case 'barrier':
+            p = { ...p, shield: p.shield + 100 }; message = '+100 de escudo'; break;
+          case 'fury':
+            p = applyXp(p, 50).profile;
+            p = { ...p, combo: p.combo + 10, bestCombo: Math.max(p.bestCombo, p.combo + 10) };
+            message = '+10 de combo y +50 XP'; break;
+          case 'phoenix':
+            p = { ...p, hp: p.maxHp, shield: p.shield + 100 }; message = 'Vida al máximo y +100 de escudo'; break;
+          case 'bossBomb': {
+            const hit = hitBoss(s.boss, p, 250, today(s.settings.cronHour));
+            p = hit.profile; boss = hit.boss; bossLogs = hit.logs; bossToasts = hit.toasts;
+            message = '250 de daño al jefe'; break;
+          }
           default:
             return {};
         }
@@ -713,10 +794,10 @@ export const useGame = create<GameState>()(
         q.finished.forEach((fq) => { p = questRewards(p, fq); });
         const inv: Inventory = { ...s.inventory, consumables: { ...s.inventory.consumables, [key]: count - 1 } };
         const date = today(s.settings.cronHour);
-        const logs = addLogs(s.logs, [logEntry('purchase', `Usó: ${item?.name || key}`, date)]);
-        const next: PersistedState = { ...s, profile: p, inventory: inv, logs, quests: q.quests, gym };
+        const logs = addLogs(s.logs, [logEntry('purchase', `Usó: ${item?.name || key}`, date), ...bossLogs]);
+        const next: PersistedState = { ...s, profile: p, inventory: inv, logs, quests: q.quests, gym, boss };
         const fin = finalize(next, s);
-        const toasts: Toast[] = [...s.toasts, toast(`✨ ${item?.name || 'Consumible'}`, message, 'success'), ...fin.toasts];
+        const toasts: Toast[] = [...s.toasts, toast(`✨ ${item?.name || 'Consumible'}`, message, 'success'), ...bossToasts, ...fin.toasts];
         q.finished.forEach((fq) => toasts.push(toast('🎯 Misión cumplida', fq.title, 'success')));
         return {
           profile: fin.profile,
@@ -724,6 +805,7 @@ export const useGame = create<GameState>()(
           logs: fin.logs,
           quests: q.quests,
           gym,
+          boss,
           achievements: fin.achievements,
           toasts: toasts.slice(-8),
         };
@@ -734,6 +816,8 @@ export const useGame = create<GameState>()(
         toasts: [...s.toasts, toast('Clase cambiada', 'Ya tienes nuevas habilidades disponibles.', 'info')],
       })),
 
+      setTitle: (id) => set((s) => ({ profile: { ...s.profile, title: id } })),
+
       runCron: () => set((s) => {
         const date = today(s.settings.cronHour);
         let cursor = s.profile.lastCron;
@@ -741,10 +825,12 @@ export const useGame = create<GameState>()(
         let p: Profile = { ...s.profile };
         let tasks = s.tasks.map((t) => ({ ...t, completedDates: [...t.completedDates] }));
         let logs = [...s.logs];
+        let boss = s.boss;
         let missed = 0;
         let perfectDays = 0;
         let broken = false;
         let damage = 0;
+        let bossAttacks = 0;
         let guard = 0;
         while (cursor < date && guard < 60) {
           cursor = addDays(cursor, 1);
@@ -764,6 +850,17 @@ export const useGame = create<GameState>()(
           } else if (due.length > 0) {
             perfectDays += 1;
           }
+          if (boss.active) {
+            const bossRes = applyDamage(p, boss.active.attack);
+            p = bossRes.profile;
+            damage += bossRes.actual;
+            bossAttacks += 1;
+            boss = {
+              ...boss,
+              log: [...boss.log, { id: uid(), date: cursor, amount: boss.active.attack, text: `${boss.active.name} te atacó` }].slice(-120),
+            };
+            logs = addLogs(logs, [logEntry('damage', `${boss.active.name} te atacó`, cursor, bossRes.actual)]);
+          }
         }
         p = {
           ...p,
@@ -779,16 +876,18 @@ export const useGame = create<GameState>()(
         const justFinished = q.filter((quest) => quest.completedAt && !s.quests.find((old) => old.id === quest.id)?.completedAt);
         justFinished.forEach((fq) => { p = questRewards(p, fq); });
         let toasts: Toast[] = [...s.toasts];
-        if (missed > 0) toasts.push(toast('☀️ Resumen del día', `Fallaste ${missed} diaria(s). Daño: ${damage} HP`, 'damage'));
+        if (missed > 0) toasts.push(toast('☀️ Resumen del día', `Fallaste ${missed} diaria(s). Daño total: ${damage} HP`, 'damage'));
+        if (bossAttacks > 0 && boss.active) toasts.push(toast('👹 El jefe atacó', `${boss.active.name} ha golpeado tu vida mientras dormías.`, 'damage'));
         if (perfectDays > 0) toasts.push(toast('🌟 Día perfecto', `Racha de ${p.perfectStreak} días. ¡Excelente!`, 'success'));
         justFinished.forEach((fq) => toasts.push(toast('🎯 Misión cumplida', fq.title, 'success')));
-        const next: PersistedState = { ...s, profile: p, tasks, logs, quests: q, history: updateSnapshot(s.history, date, { hp: p.hp }) };
+        const next: PersistedState = { ...s, profile: p, tasks, logs, quests: q, boss, history: updateSnapshot(s.history, date, { hp: p.hp }) };
         const fin = finalize(next, s);
         return {
           profile: fin.profile,
           tasks,
           logs: fin.logs,
           quests: q,
+          boss,
           achievements: fin.achievements,
           history: next.history,
           toasts: [...toasts, ...fin.toasts].slice(-8),
@@ -905,6 +1004,8 @@ export const useGame = create<GameState>()(
         let p = applyXp(s.profile, gameXp + b.xp).profile;
         p = { ...p, gold: p.gold + gameGold + b.gold };
         p = restoreMana(p, 10);
+        const hit = hitBoss(s.boss, p, gameXp, date);
+        p = hit.profile;
         const routine = s.gym.routines.find((r) => r.id === active.routineId);
         let tasks = s.tasks;
         if (routine?.linkedTaskId) {
@@ -916,14 +1017,14 @@ export const useGame = create<GameState>()(
             return t;
           });
         }
-        const logs = addLogs(s.logs, [logEntry('xp', `Gimnasio: ${session.routineName}`, date, gameXp)]);
+        const logs = addLogs(s.logs, [logEntry('xp', `Gimnasio: ${session.routineName}`, date, gameXp), ...hit.logs]);
         const oldSnap = s.history.find((h) => h.date === date);
         const history = updateSnapshot(s.history, date, {
           xp: (oldSnap?.xp || 0) + gameXp,
           hp: p.hp,
           completed: (oldSnap?.completed || 0) + 1,
         });
-        const next: PersistedState = { ...s, profile: p, gym, tasks, logs, history };
+        const next: PersistedState = { ...s, profile: p, gym, tasks, logs, boss: hit.boss, history };
         const fin = finalize(next, s);
         return {
           profile: fin.profile,
@@ -932,8 +1033,9 @@ export const useGame = create<GameState>()(
           logs: fin.logs,
           history,
           quests: s.quests,
+          boss: hit.boss,
           achievements: fin.achievements,
-          toasts: [...s.toasts, toast('🏋️ Sesión completada', `+${totalXp} XP muscular · +${gameXp} XP · +${gameGold} oro`, 'success'), ...fin.toasts].slice(-8),
+          toasts: [...s.toasts, toast('🏋️ Sesión completada', `+${totalXp} XP muscular · +${gameXp} XP · +${gameGold} oro`, 'success'), ...hit.toasts, ...fin.toasts].slice(-8),
           floats: addFloat(addFloat(s.floats, `+${totalXp} XP músculo`, 'xp'), `+${gameGold} oro`, 'gold'),
         };
       }),
@@ -1013,6 +1115,7 @@ export const useGame = create<GameState>()(
         achievements: s.achievements,
         settings: s.settings,
         gym: s.gym,
+        boss: s.boss,
       }),
       merge: (persisted, current) => {
         if (!persisted) return { ...current, toasts: [], floats: [] };
