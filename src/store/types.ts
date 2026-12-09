@@ -170,6 +170,9 @@ export interface Profile {
   xpBoostTasks: number;
   streakShield: number;
   critBoost: number;
+  challengeClaimed: string | null;
+  challengeStreak: number;
+  bestChallengeStreak: number;
   lastCron: string;
   lastLogin: string;
   createdAt: number;

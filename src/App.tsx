@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  BarChart3, CheckSquare, Dumbbell, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, Swords, User,
+  BarChart3, CalendarDays, CheckSquare, Dumbbell, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, Swords, Timer, User,
 } from 'lucide-react';
 import { useGame } from './store/store';
 import { CLASSES, levelProgress, xpToNext } from './game/constants';
@@ -12,17 +12,22 @@ import { PetsView } from './components/PetsView';
 import { SettingsView } from './components/SettingsView';
 import { ShopView } from './components/ShopView';
 import { StatsView } from './components/StatsView';
-import { DailiesView, HabitsView, RewardsView, TodosView } from './components/TaskViews';
+import { DailiesView, HabitsView, QuickAdd, RewardsView, TodosView } from './components/TaskViews';
 import { AdventureView } from './components/AdventureView';
+import { CalendarView } from './components/CalendarView';
+import { FocusView } from './components/FocusView';
+import { DailyChallengeCard } from './components/ChallengeCard';
 import { Overlays } from './components/Overlays';
 import { titleById } from './game/titles';
 
-type ViewId = 'tasks' | 'character' | 'adventure' | 'shop' | 'pets' | 'gym' | 'stats' | 'settings';
+type ViewId = 'tasks' | 'character' | 'adventure' | 'focus' | 'calendar' | 'shop' | 'pets' | 'gym' | 'stats' | 'settings';
 
 const NAV: { id: ViewId; label: string; icon: typeof CheckSquare }[] = [
   { id: 'tasks', label: 'Tareas', icon: CheckSquare },
   { id: 'character', label: 'Personaje', icon: User },
   { id: 'adventure', label: 'Aventura', icon: Swords },
+  { id: 'focus', label: 'Enfoque', icon: Timer },
+  { id: 'calendar', label: 'Calendario', icon: CalendarDays },
   { id: 'shop', label: 'Tienda', icon: ShoppingBag },
   { id: 'pets', label: 'Mascotas', icon: PawPrint },
   { id: 'gym', label: 'Gimnasio', icon: Dumbbell },
@@ -41,6 +46,8 @@ const TITLES: Record<ViewId, { title: string; sub: string }> = {
   tasks: { title: 'Tus tareas', sub: 'Pequeñas acciones, grandes recompensas. Completa tareas para subir de nivel.' },
   character: { title: 'Tu personaje', sub: 'Equípate, elige una clase y usa tus habilidades para ayudarte en el día a día.' },
   adventure: { title: 'Aventura', sub: 'Cada tarea que completas debilita a un jefe. Derrótalos todos y desafía al vacío.' },
+  focus: { title: 'Enfoque', sub: 'Trabaja en bloques de tiempo y convierte cada minuto en experiencia.' },
+  calendar: { title: 'Calendario', sub: 'Tu historial día a día: tareas, gimnasio, combate y recompensas.' },
   shop: { title: 'Tienda', sub: 'Gasta tu oro y tus gemas en equipo, huevos, pociones y comida.' },
   pets: { title: 'Mascotas y monturas', sub: 'Incuba, alimenta y cabalga a tus compañeros.' },
   gym: { title: 'Gimnasio', sub: 'Entrena, refuerza tus zonas débiles y haz crecer cada músculo.' },
@@ -111,6 +118,8 @@ export default function App() {
 
           {view === 'tasks' && (
             <>
+              <DailyChallengeCard />
+              <QuickAdd />
               <div className="tabs">
                 {TABS.map((t) => (
                   <button key={t.id} className={`tab ${tab === t.id ? 'active' : ''}`} onClick={() => setTab(t.id)}>
@@ -126,6 +135,8 @@ export default function App() {
           )}
           {view === 'character' && <CharacterView />}
           {view === 'adventure' && <AdventureView />}
+          {view === 'focus' && <FocusView />}
+          {view === 'calendar' && <CalendarView />}
           {view === 'shop' && <ShopView />}
           {view === 'pets' && <PetsView />}
           {view === 'gym' && <GymView />}

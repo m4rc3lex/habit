@@ -1,5 +1,6 @@
 import type { PersistedState } from '../store/types';
 import { SHOP } from './shop';
+import { totalFocusMinutes } from './challenge';
 
 export type AchievementCategory = 'tareas' | 'economia' | 'personaje' | 'mascotas' | 'tienda' | 'gimnasio' | 'general';
 
@@ -31,6 +32,7 @@ const legendaryGear = (s: PersistedState) => s.inventory.gearOwned.filter((id) =
 const mythicGear = (s: PersistedState) => s.inventory.gearOwned.filter((id) => id.startsWith('g_mythic')).length;
 const bossDefeated = (s: PersistedState) => s.boss.defeated.length;
 const bossDamage = (s: PersistedState) => s.boss.totalDamage;
+const focusSessions = (s: PersistedState) => s.logs.filter((l) => l.text.startsWith('Enfoque:')).length;
 
 const prog = (get: (s: PersistedState) => number, target: number) => (s: PersistedState) => ({
   current: Math.min(target, get(s)), target,
@@ -55,6 +57,10 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'boss_damage_1000', name: 'Golpe contundente', description: 'Inflige 1000 de daño a jefes', icon: '💥', category: 'general', test: (s) => bossDamage(s) >= 1000, progress: prog(bossDamage, 1000) },
   { id: 'boss_damage_10000', name: 'Cataclismo', description: 'Inflige 10 000 de daño a jefes', icon: '🌋', category: 'general', test: (s) => bossDamage(s) >= 10000, progress: prog(bossDamage, 10000) },
   { id: 'title_selected', name: 'Condecorado', description: 'Equipa un título', icon: '🎖️', category: 'general', test: (s) => Boolean(s.profile.title) },
+  { id: 'challenge_first', name: 'Desafiante', description: 'Completa un desafío diario', icon: '🎯', category: 'general', test: (s) => Boolean(s.profile.challengeClaimed) },
+  { id: 'challenge_3', name: 'Racha de desafíos', description: 'Completa desafíos 3 días seguidos', icon: '🔥', category: 'general', test: (s) => s.profile.bestChallengeStreak >= 3, progress: prog((s) => s.profile.bestChallengeStreak, 3) },
+  { id: 'challenge_7', name: 'Semana desafiante', description: 'Completa desafíos 7 días seguidos', icon: '📅', category: 'general', test: (s) => s.profile.bestChallengeStreak >= 7, progress: prog((s) => s.profile.bestChallengeStreak, 7) },
+  { id: 'challenge_30', name: 'Máquina de desafíos', description: 'Completa desafíos 30 días seguidos', icon: '🏆', category: 'general', test: (s) => s.profile.bestChallengeStreak >= 30, progress: prog((s) => s.profile.bestChallengeStreak, 30) },
 
   // Personaje
   { id: 'level_5', name: 'Aprendiz', description: 'Llega al nivel 5', icon: '⭐', category: 'personaje', test: (s) => s.profile.level >= 5, progress: prog((s) => s.profile.level, 5) },
@@ -69,6 +75,10 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'mana_100', name: 'Pozo sin fondo', description: 'Alcanza 100 de mana máxima', icon: '💧', category: 'personaje', test: (s) => s.profile.maxMana >= 100, progress: prog((s) => s.profile.maxMana, 100) },
   { id: 'shield_50', name: 'Muralla', description: 'Acumula 50 de escudo', icon: '🛡️', category: 'personaje', test: (s) => s.profile.shield >= 50, progress: prog((s) => s.profile.shield, 50) },
   { id: 'crit_5', name: 'Suerte extrema', description: '5 críticos seguidos', icon: '🎲', category: 'personaje', test: (s) => s.profile.criticalStreak >= 5, progress: prog((s) => s.profile.criticalStreak, 5) },
+  { id: 'focus_10', name: 'Primer bloque', description: 'Completa 10 sesiones de enfoque', icon: '⏱️', category: 'personaje', test: (s) => focusSessions(s) >= 10, progress: prog(focusSessions, 10) },
+  { id: 'focus_50', name: 'Mente de acero', description: 'Completa 50 sesiones de enfoque', icon: '🧠', category: 'personaje', test: (s) => focusSessions(s) >= 50, progress: prog(focusSessions, 50) },
+  { id: 'focus_60', name: 'Una hora de foco', description: 'Acumula 60 minutos de enfoque', icon: '🕯️', category: 'personaje', test: (s) => totalFocusMinutes(s) >= 60, progress: prog(totalFocusMinutes, 60) },
+  { id: 'focus_300', name: 'Monje del enfoque', description: 'Acumula 300 minutos de enfoque', icon: '🧘', category: 'personaje', test: (s) => totalFocusMinutes(s) >= 300, progress: prog(totalFocusMinutes, 300) },
 
   // Tareas
   { id: 'habit_10', name: 'Buenos hábitos', description: 'Registra 10 hábitos positivos', icon: '🔁', category: 'tareas', test: (s) => sumUp(s) >= 10, progress: prog(sumUp, 10) },

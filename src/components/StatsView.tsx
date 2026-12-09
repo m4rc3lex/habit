@@ -89,7 +89,7 @@ export function StatsView() {
     return { date, level: Math.min(4, Math.ceil(count / 2)), count };
   });
   const shownLogs = logs.filter((l) => logFilter === 'all' || l.kind === logFilter).slice(0, 80);
-  const snapshot = { version: 4, profile, tasks, inventory, history, logs, quests, achievements, settings, gym, boss } as PersistedState;
+  const snapshot = { version: 5, profile, tasks, inventory, history, logs, quests, achievements, settings, gym, boss } as PersistedState;
 
   return (
     <>

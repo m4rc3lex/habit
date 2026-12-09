@@ -4,7 +4,7 @@ import { today } from '../utils/date';
 import { emptyGym, normalizeGym } from '../game/gym';
 import { emptyBoss, normalizeBoss } from '../game/bosses';
 
-export const STATE_VERSION = 4;
+export const STATE_VERSION = 5;
 
 export function defaults(): PersistedState {
   const key = today();
@@ -32,6 +32,9 @@ export function defaults(): PersistedState {
       xpBoostTasks: 0,
       streakShield: 0,
       critBoost: 0,
+      challengeClaimed: null,
+      challengeStreak: 0,
+      bestChallengeStreak: 0,
       lastCron: key,
       lastLogin: key,
       createdAt: Date.now(),

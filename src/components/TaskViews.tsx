@@ -114,13 +114,52 @@ function TaskTools({ task, onEdit }: { task: Task; onEdit: (t: Task) => void }) 
   );
 }
 
-function FilterRow({ showArchived, setShowArchived }: { showArchived: boolean; setShowArchived: (v: boolean) => void }) {
+function FilterRow({ showArchived, setShowArchived, query, setQuery }: {
+  showArchived: boolean;
+  setShowArchived: (v: boolean) => void;
+  query: string;
+  setQuery: (v: string) => void;
+}) {
   return (
     <div className="row">
+      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="🔍 Buscar…" style={{ maxWidth: 170 }} />
       <span className="muted">{showArchived ? 'Mostrando archivadas' : 'Mostrando activas'}</span>
       <button className="btn small" onClick={() => setShowArchived(!showArchived)}>
         {showArchived ? 'Ver activas' : 'Ver archivadas'}
       </button>
+    </div>
+  );
+}
+
+function matches(task: Task, query: string): boolean {
+  if (!query.trim()) return true;
+  const q = query.toLowerCase();
+  return task.text.toLowerCase().includes(q)
+    || task.notes.toLowerCase().includes(q)
+    || task.tags.some((tag) => tag.toLowerCase().includes(q));
+}
+
+export function QuickAdd() {
+  const addTask = useGame((s) => s.addTask);
+  const [text, setText] = useState('');
+  const [type, setType] = useState<TaskType>('todo');
+  const submit = () => {
+    if (!text.trim()) return;
+    addTask({ type, text: text.trim(), difficulty: type === 'reward' ? 'trivial' : 'easy', cost: 10 });
+    setText('');
+  };
+  return (
+    <div className="quick-add">
+      <span className="quick-add-icon">⚡</span>
+      <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Añadir rápido una tarea…"
+        onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
+      <select value={type} onChange={(e) => setType(e.target.value as TaskType)}>
+        <option value="todo">Pendiente</option>
+        <option value="habit">Hábito</option>
+        <option value="daily">Diaria</option>
+        <option value="reward">Recompensa</option>
+      </select>
+      <button className="btn primary small" onClick={submit} disabled={!text.trim()}>Añadir</button>
     </div>
   );
 }
@@ -132,12 +171,13 @@ export function HabitsView() {
   const [compose, setCompose] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  const list = tasks.filter((t) => t.type === 'habit' && t.archived === showArchived);
+  const [query, setQuery] = useState('');
+  const list = tasks.filter((t) => t.type === 'habit' && t.archived === showArchived && matches(t, query));
 
   return (
     <>
       <Panel title="Hábitos" subtitle="Acciones que puedes repetir. El botón negativo resta vida: úsalo para malos hábitos."
-        actions={<><FilterRow showArchived={showArchived} setShowArchived={setShowArchived} /><button className="btn primary" onClick={() => { setEditing(null); setCompose(true); }}><Plus size={14} /> Nuevo hábito</button></>}>
+        actions={<><FilterRow showArchived={showArchived} setShowArchived={setShowArchived} query={query} setQuery={setQuery} /><button className="btn primary" onClick={() => { setEditing(null); setCompose(true); }}><Plus size={14} /> Nuevo hábito</button></>}>
         {list.length === 0 ? <Empty icon="🔁" text="Todavía no hay hábitos aquí." /> : (
           <div className="task-list">
             {list.map((t) => (
@@ -176,13 +216,14 @@ export function DailiesView() {
   const [compose, setCompose] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [query, setQuery] = useState('');
   const key = today(settings.cronHour);
-  const list = tasks.filter((t) => t.type === 'daily' && t.archived === showArchived);
+  const list = tasks.filter((t) => t.type === 'daily' && t.archived === showArchived && matches(t, query));
 
   return (
     <>
       <Panel title="Diarias" subtitle="Tareas que se reintejan cada día. Si fallas, pierdes vida al amanecer."
-        actions={<><FilterRow showArchived={showArchived} setShowArchived={setShowArchived} /><button className="btn primary" onClick={() => { setEditing(null); setCompose(true); }}><Plus size={14} /> Nueva diaria</button></>}>
+        actions={<><FilterRow showArchived={showArchived} setShowArchived={setShowArchived} query={query} setQuery={setQuery} /><button className="btn primary" onClick={() => { setEditing(null); setCompose(true); }}><Plus size={14} /> Nueva diaria</button></>}>
         {list.length === 0 ? <Empty icon="📆" text="Todavía no hay diarias aquí." /> : (
           <div className="task-list">
             {list.map((t) => {
@@ -240,17 +281,18 @@ export function TodosView() {
   const [compose, setCompose] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
   const [showArchived, setShowArchived] = useState(false);
+  const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'active' | 'done' | 'all'>('active');
   const list = useMemo(() => tasks
-    .filter((t) => t.type === 'todo' && t.archived === showArchived)
+    .filter((t) => t.type === 'todo' && t.archived === showArchived && matches(t, query))
     .filter((t) => filter === 'all' || (filter === 'done' ? t.completed : !t.completed))
     .sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'))
-    , [tasks, filter, showArchived]);
+    , [tasks, filter, showArchived, query]);
 
   return (
     <>
       <Panel title="Pendientes" subtitle="Tareas de una sola vez. Completa una para ganar experiencia y oro."
-        actions={<><FilterRow showArchived={showArchived} setShowArchived={setShowArchived} /><button className="btn primary" onClick={() => { setEditing(null); setCompose(true); }}><Plus size={14} /> Nuevo pendiente</button></>}>
+        actions={<><FilterRow showArchived={showArchived} setShowArchived={setShowArchived} query={query} setQuery={setQuery} /><button className="btn primary" onClick={() => { setEditing(null); setCompose(true); }}><Plus size={14} /> Nuevo pendiente</button></>}>
         <div className="tabs" style={{ marginBottom: 14 }}>
           {(['active', 'done', 'all'] as const).map((f) => (
             <button key={f} className={`tab ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>
@@ -299,12 +341,13 @@ export function RewardsView() {
   const [compose, setCompose] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  const list = tasks.filter((t) => t.type === 'reward' && t.archived === showArchived);
+  const [query, setQuery] = useState('');
+  const list = tasks.filter((t) => t.type === 'reward' && t.archived === showArchived && matches(t, query));
 
   return (
     <>
       <Panel title="Recompensas" subtitle="Define premios reales y cómpralos con el oro que ganes."
-        actions={<><FilterRow showArchived={showArchived} setShowArchived={setShowArchived} /><button className="btn primary" onClick={() => { setEditing(null); setCompose(true); }}><Plus size={14} /> Nueva recompensa</button></>}>
+        actions={<><FilterRow showArchived={showArchived} setShowArchived={setShowArchived} query={query} setQuery={setQuery} /><button className="btn primary" onClick={() => { setEditing(null); setCompose(true); }}><Plus size={14} /> Nueva recompensa</button></>}>
         {list.length === 0 ? <Empty icon="🎁" text="Crea tu primera recompensa." /> : (
           <div className="task-list">
             {list.map((t) => (

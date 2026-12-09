@@ -11,6 +11,7 @@ import { ACHIEVEMENTS, type Achievement } from '../game/achievements';
 import { QUEST_TEMPLATES } from '../game/quests';
 import { FOOD_VALUE, petName } from '../game/pets';
 import { bossDamage, spawnBoss } from '../game/bosses';
+import { challengeFor, challengeProgress } from '../game/challenge';
 import { addDays, diffDays, isScheduled, prettyDate, today } from '../utils/date';
 import { uid } from '../utils/id';
 import { makeTask } from './factory';
@@ -72,6 +73,8 @@ export interface GameState extends RuntimeState {
   cancelSession: () => void;
   setClass: (id: ClassId) => void;
   setTitle: (id: string | null) => void;
+  claimChallenge: () => void;
+  awardFocus: (minutes: number) => void;
   runCron: () => void;
   updateSettings: (patch: Partial<Settings>) => void;
   setProfileName: (name: string) => void;
@@ -817,6 +820,72 @@ export const useGame = create<GameState>()(
       })),
 
       setTitle: (id) => set((s) => ({ profile: { ...s.profile, title: id } })),
+
+      claimChallenge: () => set((s) => {
+        const date = today(s.settings.cronHour);
+        const challenge = challengeFor(date);
+        if (s.profile.challengeClaimed === date) return {};
+        if (challengeProgress(s, date) < challenge.target) return {};
+        const streak = s.profile.challengeClaimed === addDays(date, -1) ? s.profile.challengeStreak + 1 : 1;
+        let p = applyXp(s.profile, challenge.rewardXp).profile;
+        p = {
+          ...p,
+          gold: p.gold + challenge.rewardGold,
+          gems: p.gems + challenge.rewardGem,
+          challengeClaimed: date,
+          challengeStreak: streak,
+          bestChallengeStreak: Math.max(p.bestChallengeStreak, streak),
+        };
+        const hit = hitBoss(s.boss, p, challenge.rewardXp, date);
+        p = hit.profile;
+        const logs = addLogs(s.logs, [logEntry('xp', `Desafío diario: ${challenge.title}`, date, challenge.rewardXp), ...hit.logs]);
+        const next: PersistedState = { ...s, profile: p, logs, boss: hit.boss };
+        const fin = finalize(next, s);
+        return {
+          profile: fin.profile,
+          logs: fin.logs,
+          boss: hit.boss,
+          achievements: fin.achievements,
+          toasts: [...s.toasts, toast('🎯 Desafío completado', `${challenge.title} · +${challenge.rewardGold} oro, +${challenge.rewardXp} XP`, 'success'), ...hit.toasts, ...fin.toasts].slice(-8),
+          floats: addFloat(addFloat(s.floats, `+${challenge.rewardXp} XP`, 'xp'), `+${challenge.rewardGold} oro`, 'gold'),
+        };
+      }),
+
+      awardFocus: (minutes) => set((s) => {
+        const mins = Math.max(1, Math.round(minutes));
+        const date = today(s.settings.cronHour);
+        const b = gearBonuses(s.inventory);
+        const xp = Math.max(1, Math.round(mins * 2));
+        const gold = Math.max(1, Math.round(mins / 2));
+        let p = applyXp(s.profile, xp + b.xp).profile;
+        p = { ...p, gold: p.gold + gold + b.gold };
+        p = restoreMana(p, Math.min(15, Math.max(1, Math.round(mins / 5))));
+        const hit = hitBoss(s.boss, p, xp, date);
+        p = hit.profile;
+        const logs = addLogs(s.logs, [logEntry('xp', `Enfoque: ${mins} min`, date, xp), ...hit.logs]);
+        const oldSnap = s.history.find((h) => h.date === date);
+        const next: PersistedState = {
+          ...s,
+          profile: p,
+          logs,
+          boss: hit.boss,
+          history: updateSnapshot(s.history, date, {
+            xp: (oldSnap?.xp || 0) + xp,
+            hp: p.hp,
+            completed: (oldSnap?.completed || 0) + 1,
+          }),
+        };
+        const fin = finalize(next, s);
+        return {
+          profile: fin.profile,
+          logs: fin.logs,
+          boss: hit.boss,
+          history: next.history,
+          achievements: fin.achievements,
+          toasts: [...s.toasts, toast('⏱️ Enfoque completado', `${mins} min · +${xp} XP, +${gold} oro`, 'success'), ...hit.toasts, ...fin.toasts].slice(-8),
+          floats: addFloat(addFloat(s.floats, `+${xp} XP`, 'xp'), `+${gold} oro`, 'gold'),
+        };
+      }),
 
       runCron: () => set((s) => {
         const date = today(s.settings.cronHour);
