@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  BarChart3, BookOpen, CalendarDays, CheckSquare, Dumbbell, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, Swords, Target, Timer, User,
+  BarChart3, BookOpen, CalendarDays, CheckSquare, Dumbbell, Gem, HelpCircle, PawPrint, Settings as SettingsIcon, ShoppingBag, Swords, Target, Timer, User,
 } from 'lucide-react';
 import { useGame } from './store/store';
 import { CLASSES, levelProgress, xpToNext } from './game/constants';
@@ -18,6 +18,8 @@ import { CalendarView } from './components/CalendarView';
 import { FocusView } from './components/FocusView';
 import { JournalView } from './components/JournalView';
 import { GoalsView } from './components/GoalsView';
+import { HelpModal } from './components/HelpModal';
+import { Onboarding } from './components/Onboarding';
 import { DailyChallengeCard } from './components/ChallengeCard';
 import { Overlays } from './components/Overlays';
 import { titleById } from './game/titles';
@@ -67,6 +69,7 @@ const TITLES: Record<ViewId, { title: string; sub: string }> = {
 export default function App() {
   const [view, setView] = useState<ViewId>('tasks');
   const [tab, setTab] = useState<TaskType>('habit');
+  const [helpOpen, setHelpOpen] = useState(false);
   const profile = useGame((s) => s.profile);
   const tasks = useGame((s) => s.tasks);
   const theme = useGame((s) => s.settings.theme);
@@ -85,9 +88,18 @@ export default function App() {
       '6': 'shop', '7': 'pets', '8': 'gym', '9': 'stats', '0': 'settings', d: 'journal', g: 'goals',
     };
     const onKey = (e: KeyboardEvent) => {
-      if (!e.altKey) return;
       const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      const typing = Boolean(target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+      if (e.key === '?' && !typing) {
+        e.preventDefault();
+        setHelpOpen((open) => !open);
+        return;
+      }
+      if (e.key === 'Escape') {
+        setHelpOpen(false);
+        return;
+      }
+      if (!e.altKey || typing) return;
       const key = e.key.toLowerCase();
       if (key === 'n') {
         e.preventDefault();
@@ -155,6 +167,9 @@ export default function App() {
             <span className="muted">Nivel {profile.level}</span>
           </div>
           <div className="topbar-right">
+            <button className="btn icon" title="Ayuda y atajos (?)" aria-label="Ayuda y atajos" onClick={() => setHelpOpen(true)}>
+              <HelpCircle size={15} />
+            </button>
             {vacation && <div className="resource vacation"><span>🌴</span><span className="resource-label">Descanso</span></div>}
             <div className="resource"><span>🪙</span><span className="resource-label">Oro</span><span className="resource-value">{profile.gold}</span></div>
             <div className="resource"><Gem size={13} /><span className="resource-label">Gemas</span><span className="resource-value">{profile.gems}</span></div>
@@ -201,6 +216,8 @@ export default function App() {
         </main>
       </div>
       <Overlays />
+      <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <Onboarding />
     </div>
   );
 }

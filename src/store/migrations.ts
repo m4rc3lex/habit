@@ -74,6 +74,7 @@ export function defaults(): PersistedState {
       notifyHour: 20,
       vacation: false,
       lastBackup: null,
+      onboarded: true,
     },
     gym: emptyGym(),
     boss: emptyBoss(),
@@ -83,6 +84,7 @@ export function defaults(): PersistedState {
 
 export function starterState(): PersistedState {
   const state = defaults();
+  state.settings.onboarded = false;
   state.tasks = [
     makeTask({ type: 'habit', text: 'Beber un vaso de agua', notes: 'Pequeño gesto, gran efecto.', difficulty: 'easy', tags: ['salud'] }),
     makeTask({ type: 'daily', text: 'Hacer 10 flexiones', difficulty: 'medium', tags: ['salud'] }),

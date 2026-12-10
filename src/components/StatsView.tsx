@@ -56,6 +56,7 @@ export function StatsView() {
   const gym = useGame((s) => s.gym);
   const boss = useGame((s) => s.boss);
   const journal = useGame((s) => s.journal);
+  const goals = useGame((s) => s.goals);
   const inventory = useGame((s) => s.inventory);
   const acceptQuest = useGame((s) => s.acceptQuest);
   const abandonQuest = useGame((s) => s.abandonQuest);
@@ -107,7 +108,7 @@ export function StatsView() {
     return [...map.entries()].map(([tag, v]) => ({ tag, ...v })).sort((a, b) => b.xp - a.xp).slice(0, 10);
   })();
   const maxTagXp = Math.max(1, ...tagRows.map((r) => r.xp));
-  const snapshot = { version: 6, profile, tasks, inventory, history, logs, quests, achievements, settings, gym, boss, journal } as PersistedState;
+  const snapshot = { version: 7, profile, tasks, inventory, history, logs, quests, goals, achievements, settings, gym, boss, journal } as PersistedState;
   const report = buildReport(snapshot, reportDays, key);
   const prev = previousReport(snapshot, reportDays, key);
   const reportMetrics: { label: string; value: string; cur: number; before: number; icon: string }[] = [

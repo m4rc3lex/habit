@@ -1329,6 +1329,7 @@ export const useGame = create<GameState>()(
 
       resetAll: () => set({
         ...defaults(),
+        settings: { ...defaults().settings, onboarded: false },
         tasks: [],
         toasts: [toast('Reinicio completado', 'Tu aventura empieza de cero.', 'info')],
         floats: [],

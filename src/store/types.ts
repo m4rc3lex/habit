@@ -251,6 +251,7 @@ export interface Settings {
   notifyHour: number;
   vacation: boolean;
   lastBackup: number | null;
+  onboarded: boolean;
 }
 
 export interface Toast {

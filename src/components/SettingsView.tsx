@@ -3,6 +3,7 @@ import { Bell, Download, Keyboard } from 'lucide-react';
 import { Panel } from './Common';
 import { useGame } from '../store/store';
 import type { Settings } from '../store/types';
+import { SHORTCUTS } from '../game/shortcuts';
 import {
   notificationPermission, notificationsSupported, requestNotificationPermission, showNotification,
 } from '../utils/notify';
@@ -171,12 +172,8 @@ export function SettingsView() {
 
       <Panel title="Atajos de teclado" subtitle="Navega sin soltar el teclado.">
         <div className="shortcut-grid">
-          {[
-            ['Alt + 1', 'Tareas'], ['Alt + 2', 'Personaje'], ['Alt + 3', 'Aventura'], ['Alt + 4', 'Enfoque'],
-            ['Alt + 5', 'Calendario'], ['Alt + 6', 'Tienda'], ['Alt + 7', 'Mascotas'], ['Alt + 8', 'Gimnasio'],
-            ['Alt + 9', 'Estadísticas'], ['Alt + 0', 'Ajustes'], ['Alt + D', 'Diario'], ['Alt + N', 'Añadir rápido'],
-          ].map(([keys, action]) => (
-            <div key={keys} className="shortcut-row"><kbd>{keys}</kbd><span>{action}</span></div>
+          {SHORTCUTS.map((s) => (
+            <div key={s.keys} className="shortcut-row"><kbd>{s.keys}</kbd><span>{s.action}</span></div>
           ))}
         </div>
         <div className="hint" style={{ marginTop: 10 }}><Keyboard size={12} /> Los atajos se ignoran mientras escribes en un campo de texto.</div>

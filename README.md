@@ -51,6 +51,7 @@ El contenido de `dist/` es estático; puedes servirlo con cualquier servidor loc
 - **Instalable (PWA)**: manifiesto, iconos y service worker. Puedes instalarla como app de escritorio o móvil y abrirla sin conexión; el botón de instalación aparece en Ajustes cuando el navegador lo permite.
 - **Inmersión**: avatar pixelado, números flotantes, sonidos generados con Web Audio y overlay de subida de nivel.
 - **Robustez**: pantalla de error con descarga de respaldo y guía rápida de cinco pasos en Ajustes.
+- **Bienvenida y ayuda**: tutorial de cuatro pasos en el primer arranque y ventana de ayuda con todos los atajos (pulsa `?`).
 - **Dos temas oscuros**: retro pixel-art y moderno minimalista, con selector en Ajustes. Ambos usan tonos oscuros para evitar fondos blancos.
 - **Respaldos**: exportar e importar todo el estado como JSON.
 
