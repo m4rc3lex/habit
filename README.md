@@ -43,7 +43,7 @@ El contenido de `dist/` es estático; puedes servirlo con cualquier servidor loc
 - **Mascotas y monturas**: incubar, alimentar y mostrarlas junto al avatar. La mascota activa otorga **+5 XP por acción** y la montura activa **+5 oro por acción**; incluye especies exclusivas de la tienda de gemas.
 - **Gimnasio** completo: esquema corporal frontal/posterior con 12 zonas coloreadas según su fuerza, rutinas personalizadas con ejercicios por músculo, sesiones que se completan con un clic (botón «Completar todo», sin marcar tandas), estadísticas musculares, historial y gráficas; incluye logros propios y permite vincular una rutina a una tarea.
 - **Misiones personales** y **94 logros** agrupados por categoría con barras de progreso y notificaciones.
-- **Estadísticas**: informe comparativo de 7/30 días (XP, acciones, oro, gimnasio, enfoque, daño a jefes, días activos y perfectos), resumen en vivo, gráficas de XP/vida/oro, mapa de calor y registro de eventos.
+- **Estadísticas**: informe comparativo de 7/30 días (XP, acciones, oro, gimnasio, enfoque, daño a jefes, días activos y perfectos), resumen en vivo, gráficas de XP/vida/oro, mapa de calor, desglose de XP por etiqueta, composición de tareas y registro de eventos.
 - **Recordatorios**: notificaciones del navegador a la hora que elijas con las diarias pendientes y el desafío del día (requieren permiso y la app abierta).
 - **Atajos de teclado**: `Alt + 1…0` para cambiar de sección y `Alt + N` para añadir una tarea al instante.
 - **Instalable (PWA)**: manifiesto, iconos y service worker. Puedes instalarla como app de escritorio o móvil y abrirla sin conexión; el botón de instalación aparece en Ajustes cuando el navegador lo permite.
@@ -54,6 +54,6 @@ El contenido de `dist/` es estático; puedes servirlo con cualquier servidor loc
 
 ## Datos y privacidad
 
-El estado se guarda automáticamente en `localStorage` bajo la clave `habit-state-v1`. En **Ajustes → Datos y respaldos** puedes descargar un JSON y restaurarlo más adelante. Si borras los datos del navegador, usa ese respaldo para recuperar tu partida.
+El estado se guarda automáticamente en `localStorage` bajo la clave `habit-state-v1`. En **Ajustes → Datos y respaldos** puedes descargar un JSON y restaurarlo más adelante; la app recuerda la fecha del último respaldo y te avisa si han pasado más de 30 días. Si borras los datos del navegador, usa ese respaldo para recuperar tu partida.
 
 El reinicio diario se evalúa a la hora configurable en Ajustes (por defecto, medianoche). Las diarias falladas restan vida una sola vez por día.

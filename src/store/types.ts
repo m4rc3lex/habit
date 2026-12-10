@@ -243,6 +243,7 @@ export interface Settings {
   notify: boolean;
   notifyHour: number;
   vacation: boolean;
+  lastBackup: number | null;
 }
 
 export interface Toast {

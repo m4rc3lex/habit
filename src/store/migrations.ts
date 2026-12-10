@@ -69,6 +69,7 @@ export function defaults(): PersistedState {
       notify: false,
       notifyHour: 20,
       vacation: false,
+      lastBackup: null,
     },
     gym: emptyGym(),
     boss: emptyBoss(),

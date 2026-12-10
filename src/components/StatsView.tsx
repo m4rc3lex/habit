@@ -92,6 +92,21 @@ export function StatsView() {
     return { date, level: Math.min(4, Math.ceil(count / 2)), count };
   });
   const shownLogs = logs.filter((l) => logFilter === 'all' || l.kind === logFilter).slice(0, 80);
+  const tagRows = (() => {
+    const map = new Map<string, { actions: number; xp: number }>();
+    tasks.forEach((t) => t.history.forEach((h) => {
+      if (h.text === 'Recompensa comprada' || h.xp <= 0) return;
+      const tags = t.tags.length > 0 ? t.tags : ['sin etiqueta'];
+      tags.forEach((tag) => {
+        const cur = map.get(tag) || { actions: 0, xp: 0 };
+        cur.actions += 1;
+        cur.xp += h.xp;
+        map.set(tag, cur);
+      });
+    }));
+    return [...map.entries()].map(([tag, v]) => ({ tag, ...v })).sort((a, b) => b.xp - a.xp).slice(0, 10);
+  })();
+  const maxTagXp = Math.max(1, ...tagRows.map((r) => r.xp));
   const snapshot = { version: 6, profile, tasks, inventory, history, logs, quests, achievements, settings, gym, boss, journal } as PersistedState;
   const report = buildReport(snapshot, reportDays, key);
   const prev = previousReport(snapshot, reportDays, key);
@@ -152,6 +167,38 @@ export function StatsView() {
             style={{ background: c.level === 0 ? 'var(--panel-3)' : `color-mix(in srgb, var(--accent-2) ${c.level * 22}%, var(--panel-3))` }} />)}
         </div>
       </Panel>
+
+      <div className="grid two">
+        <Panel title="Etiquetas" subtitle="XP acumulado por etiqueta: descubre dónde pones tu esfuerzo.">
+          {tagRows.length === 0 ? <div className="hint">Añade etiquetas a tus tareas para ver este desglose.</div> : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+              {tagRows.map((r) => (
+                <div key={r.tag} className="progress-row">
+                  <span className="progress-row-label">#{r.tag}</span>
+                  <Bar value={r.xp} max={maxTagXp} color="var(--accent-2)" right={`${r.xp} XP · ${r.actions}`} />
+                </div>
+              ))}
+            </div>
+          )}
+        </Panel>
+        <Panel title="Composición de tus tareas" subtitle="Cuántas tareas tienes de cada tipo.">
+          <div className="stat-grid">
+            {(['habit', 'daily', 'todo', 'reward'] as const).map((type) => {
+              const labels = { habit: 'Hábitos', daily: 'Diarias', todo: 'Pendientes', reward: 'Recompensas' };
+              const icons = { habit: '🔁', daily: '📆', todo: '✅', reward: '🎁' };
+              const total = tasks.filter((t) => t.type === type).length;
+              const archived = tasks.filter((t) => t.type === type && t.archived).length;
+              return (
+                <div key={type} className="stat-box">
+                  <div className="stat-box-label">{icons[type]} {labels[type]}</div>
+                  <div className="stat-box-value">{total}</div>
+                  <div className="muted" style={{ fontSize: 10 }}>{archived} archivadas</div>
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
+      </div>
 
       <Panel title="Misiones personales" subtitle="Acepta una misión y cumple su objetivo para ganar recompensas extra.">
         <h3 style={{ marginBottom: 10, color: 'var(--muted)' }}>En curso</h3>

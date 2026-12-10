@@ -51,6 +51,7 @@ export function SettingsView() {
     a.download = `habit-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+    toggle('lastBackup', Date.now());
     pushToast('💾 Respaldo descargado', 'Guarda ese JSON en un lugar seguro.', 'success');
   };
 
@@ -195,6 +196,14 @@ export function SettingsView() {
         </div>
         <div className="hint" style={{ marginTop: 12 }}>
           Los datos viven en <code>localStorage</code> con la clave <code>habit-state-v1</code>. Si borras los datos del navegador, usa tu respaldo JSON para restaurarlos.
+        </div>
+        <div className="hint" style={{ marginTop: 8 }}>
+          {settings.lastBackup
+            ? `Último respaldo: hace ${Math.max(0, Math.floor((Date.now() - settings.lastBackup) / 86400000))} día(s).`
+            : 'Todavía no has descargado ningún respaldo.'}
+          {(!settings.lastBackup || Date.now() - settings.lastBackup > 30 * 86400000) && (
+            <span style={{ color: 'var(--gold)' }}> Se recomienda exportar uno cada mes.</span>
+          )}
         </div>
       </Panel>
     </>

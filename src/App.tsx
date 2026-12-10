@@ -69,10 +69,12 @@ export default function App() {
   const theme = useGame((s) => s.settings.theme);
   const density = useGame((s) => s.settings.density);
   const vacation = useGame((s) => s.settings.vacation);
+  const animations = useGame((s) => s.settings.animations);
   const runCron = useGame((s) => s.runCron);
 
   useEffect(() => { runCron(); }, [runCron]);
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  useEffect(() => { document.documentElement.dataset.animations = animations ? 'on' : 'off'; }, [animations]);
 
   useEffect(() => {
     const map: Record<string, ViewId> = {

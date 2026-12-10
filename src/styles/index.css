@@ -454,7 +454,22 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .side-hero { margin: 0; padding: 8px; }
   .side-hero-label, .side-hero-name { display: none; }
   .topbar { padding: 12px; }
+  .topbar-right { gap: 6px; }
+  .resource { padding: 5px 8px; }
+  .resource-label { display: none; }
   .content { padding: 16px; }
+  .calendar-cell { min-height: 44px; padding: 5px; }
+  .calendar-day { font-size: 10px; }
+  .journal-entry { padding: 10px; gap: 10px; }
+  .journal-side { width: 48px; }
+}
+
+:root[data-animations='off'] *,
+:root[data-animations='off'] *::before,
+:root[data-animations='off'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
