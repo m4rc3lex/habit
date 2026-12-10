@@ -4,7 +4,7 @@ import { today } from '../utils/date';
 import { emptyGym, normalizeGym } from '../game/gym';
 import { emptyBoss, normalizeBoss } from '../game/bosses';
 
-export const STATE_VERSION = 5;
+export const STATE_VERSION = 6;
 
 export function defaults(): PersistedState {
   const key = today();
@@ -72,6 +72,7 @@ export function defaults(): PersistedState {
     },
     gym: emptyGym(),
     boss: emptyBoss(),
+    journal: [],
   };
 }
 
@@ -122,6 +123,19 @@ export function normalizeState(raw: any): PersistedState {
     settings: { ...base.settings, ...(raw.settings || {}) },
     gym: normalizeGym(raw.gym),
     boss: normalizeBoss(raw.boss),
+    journal: Array.isArray(raw.journal)
+      ? raw.journal
+          .filter((e: any) => e && typeof e === 'object' && typeof e.text === 'string')
+          .map((e: any) => ({
+            id: String(e.id || Math.random().toString(36).slice(2)),
+            date: String(e.date || today()),
+            mood: Math.max(1, Math.min(5, Number(e.mood) || 3)),
+            energy: Math.max(1, Math.min(5, Number(e.energy) || 3)),
+            text: String(e.text),
+            tags: Array.isArray(e.tags) ? e.tags.filter((t: any) => typeof t === 'string') : [],
+            createdAt: Number(e.createdAt) || Date.now(),
+          }))
+      : [],
   };
 }
 

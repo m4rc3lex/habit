@@ -55,6 +55,7 @@ export function StatsView() {
   const profile = useGame((s) => s.profile);
   const gym = useGame((s) => s.gym);
   const boss = useGame((s) => s.boss);
+  const journal = useGame((s) => s.journal);
   const inventory = useGame((s) => s.inventory);
   const acceptQuest = useGame((s) => s.acceptQuest);
   const abandonQuest = useGame((s) => s.abandonQuest);
@@ -91,7 +92,7 @@ export function StatsView() {
     return { date, level: Math.min(4, Math.ceil(count / 2)), count };
   });
   const shownLogs = logs.filter((l) => logFilter === 'all' || l.kind === logFilter).slice(0, 80);
-  const snapshot = { version: 5, profile, tasks, inventory, history, logs, quests, achievements, settings, gym, boss } as PersistedState;
+  const snapshot = { version: 6, profile, tasks, inventory, history, logs, quests, achievements, settings, gym, boss, journal } as PersistedState;
   const report = buildReport(snapshot, reportDays, key);
   const prev = previousReport(snapshot, reportDays, key);
   const reportMetrics: { label: string; value: string; cur: number; before: number; icon: string }[] = [

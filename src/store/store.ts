@@ -27,6 +27,7 @@ import type {
   FloatText,
   GearSlot,
   Inventory,
+  JournalEntry,
   LogEntry,
   PersistedState,
   Profile,
@@ -76,6 +77,8 @@ export interface GameState extends RuntimeState {
   setTitle: (id: string | null) => void;
   claimChallenge: () => void;
   awardFocus: (minutes: number) => void;
+  addJournalEntry: (input: { mood: number; energy: number; text: string; tags?: string[]; date?: string }) => void;
+  deleteJournalEntry: (id: string) => void;
   runCron: () => void;
   updateSettings: (patch: Partial<Settings>) => void;
   setProfileName: (name: string) => void;
@@ -241,6 +244,7 @@ function pickPersisted(s: PersistedState): PersistedState {
     settings: s.settings,
     gym: s.gym,
     boss: s.boss,
+    journal: s.journal,
   };
 }
 
@@ -902,6 +906,55 @@ export const useGame = create<GameState>()(
         };
       }),
 
+      addJournalEntry: (input) => set((s) => {
+        const date = input.date || today(s.settings.cronHour);
+        const text = input.text.trim();
+        if (!text) return {};
+        const entry: JournalEntry = {
+          id: uid(),
+          date,
+          mood: Math.max(1, Math.min(5, Math.round(input.mood))),
+          energy: Math.max(1, Math.min(5, Math.round(input.energy))),
+          text,
+          tags: (input.tags || []).map((t) => t.trim()).filter(Boolean),
+          createdAt: Date.now(),
+        };
+        const firstToday = !s.journal.some((e) => e.date === date);
+        let p = s.profile;
+        let logs = s.logs;
+        let boss = s.boss;
+        let bonusLogs: LogEntry[] = [];
+        let bonusToasts: Toast[] = [];
+        if (firstToday) {
+          p = applyXp(p, 10).profile;
+          p = { ...p, gold: p.gold + 2 };
+          const hit = hitBoss(s.boss, p, 10, date);
+          p = hit.profile;
+          boss = hit.boss;
+          bonusLogs = hit.logs;
+          bonusToasts = hit.toasts;
+          logs = addLogs(logs, [logEntry('xp', 'Diario: primera entrada del día', date, 10), ...hit.logs]);
+        }
+        const next: PersistedState = { ...s, profile: p, journal: [entry, ...s.journal], logs, boss };
+        const fin = finalize(next, s);
+        return {
+          profile: fin.profile,
+          journal: next.journal,
+          logs: fin.logs,
+          boss,
+          achievements: fin.achievements,
+          toasts: [
+            ...s.toasts,
+            toast('📔 Diario guardado', firstToday ? 'Primera entrada del día: +10 XP, +2 oro.' : 'Tu reflexión queda registrada.', 'success'),
+            ...bonusToasts,
+            ...fin.toasts,
+          ].slice(-8),
+          floats: firstToday ? addFloat(s.floats, '+10 XP', 'xp') : s.floats,
+        };
+      }),
+
+      deleteJournalEntry: (id) => set((s) => ({ journal: s.journal.filter((e) => e.id !== id) })),
+
       runCron: () => set((s) => {
         const date = today(s.settings.cronHour);
         let cursor = s.profile.lastCron;
@@ -1203,6 +1256,7 @@ export const useGame = create<GameState>()(
         settings: s.settings,
         gym: s.gym,
         boss: s.boss,
+        journal: s.journal,
       }),
       merge: (persisted, current) => {
         if (!persisted) return { ...current, toasts: [], floats: [] };

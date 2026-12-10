@@ -163,7 +163,7 @@ export function SettingsView() {
           {[
             ['Alt + 1', 'Tareas'], ['Alt + 2', 'Personaje'], ['Alt + 3', 'Aventura'], ['Alt + 4', 'Enfoque'],
             ['Alt + 5', 'Calendario'], ['Alt + 6', 'Tienda'], ['Alt + 7', 'Mascotas'], ['Alt + 8', 'Gimnasio'],
-            ['Alt + 9', 'Estadísticas'], ['Alt + 0', 'Ajustes'], ['Alt + N', 'Añadir rápido'],
+            ['Alt + 9', 'Estadísticas'], ['Alt + 0', 'Ajustes'], ['Alt + D', 'Diario'], ['Alt + N', 'Añadir rápido'],
           ].map(([keys, action]) => (
             <div key={keys} className="shortcut-row"><kbd>{keys}</kbd><span>{action}</span></div>
           ))}

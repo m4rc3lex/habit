@@ -33,6 +33,8 @@ const mythicGear = (s: PersistedState) => s.inventory.gearOwned.filter((id) => i
 const bossDefeated = (s: PersistedState) => s.boss.defeated.length;
 const bossDamage = (s: PersistedState) => s.boss.totalDamage;
 const focusSessions = (s: PersistedState) => s.logs.filter((l) => l.text.startsWith('Enfoque:')).length;
+const journalEntries = (s: PersistedState) => s.journal.length;
+const journalDays = (s: PersistedState) => new Set(s.journal.map((e) => e.date)).size;
 
 const prog = (get: (s: PersistedState) => number, target: number) => (s: PersistedState) => ({
   current: Math.min(target, get(s)), target,
@@ -79,6 +81,11 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'focus_50', name: 'Mente de acero', description: 'Completa 50 sesiones de enfoque', icon: '🧠', category: 'personaje', test: (s) => focusSessions(s) >= 50, progress: prog(focusSessions, 50) },
   { id: 'focus_60', name: 'Una hora de foco', description: 'Acumula 60 minutos de enfoque', icon: '🕯️', category: 'personaje', test: (s) => totalFocusMinutes(s) >= 60, progress: prog(totalFocusMinutes, 60) },
   { id: 'focus_300', name: 'Monje del enfoque', description: 'Acumula 300 minutos de enfoque', icon: '🧘', category: 'personaje', test: (s) => totalFocusMinutes(s) >= 300, progress: prog(totalFocusMinutes, 300) },
+  { id: 'journal_first', name: 'Primera página', description: 'Escribe tu primera entrada del diario', icon: '📔', category: 'personaje', test: (s) => journalEntries(s) >= 1, progress: prog(journalEntries, 1) },
+  { id: 'journal_10', name: 'Reflexivo', description: 'Escribe 10 entradas del diario', icon: '✍️', category: 'personaje', test: (s) => journalEntries(s) >= 10, progress: prog(journalEntries, 10) },
+  { id: 'journal_50', name: 'Cronista', description: 'Escribe 50 entradas del diario', icon: '📚', category: 'personaje', test: (s) => journalEntries(s) >= 50, progress: prog(journalEntries, 50) },
+  { id: 'journal_100', name: 'Autobiógrafo', description: 'Escribe 100 entradas del diario', icon: '📖', category: 'personaje', test: (s) => journalEntries(s) >= 100, progress: prog(journalEntries, 100) },
+  { id: 'journal_30days', name: 'Un mes de introspección', description: 'Escribe en el diario 30 días distintos', icon: '🌙', category: 'personaje', test: (s) => journalDays(s) >= 30, progress: prog(journalDays, 30) },
 
   // Tareas
   { id: 'habit_10', name: 'Buenos hábitos', description: 'Registra 10 hábitos positivos', icon: '🔁', category: 'tareas', test: (s) => sumUp(s) >= 10, progress: prog(sumUp, 10) },

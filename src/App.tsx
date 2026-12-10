@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  BarChart3, CalendarDays, CheckSquare, Dumbbell, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, Swords, Timer, User,
+  BarChart3, BookOpen, CalendarDays, CheckSquare, Dumbbell, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, Swords, Timer, User,
 } from 'lucide-react';
 import { useGame } from './store/store';
 import { CLASSES, levelProgress, xpToNext } from './game/constants';
@@ -16,6 +16,7 @@ import { DailiesView, HabitsView, QuickAdd, RewardsView, TodosView } from './com
 import { AdventureView } from './components/AdventureView';
 import { CalendarView } from './components/CalendarView';
 import { FocusView } from './components/FocusView';
+import { JournalView } from './components/JournalView';
 import { DailyChallengeCard } from './components/ChallengeCard';
 import { Overlays } from './components/Overlays';
 import { titleById } from './game/titles';
@@ -23,7 +24,7 @@ import { challengeFor } from './game/challenge';
 import { isScheduled, today } from './utils/date';
 import { maybeDailyReminder } from './utils/notify';
 
-type ViewId = 'tasks' | 'character' | 'adventure' | 'focus' | 'calendar' | 'shop' | 'pets' | 'gym' | 'stats' | 'settings';
+type ViewId = 'tasks' | 'character' | 'adventure' | 'focus' | 'calendar' | 'journal' | 'shop' | 'pets' | 'gym' | 'stats' | 'settings';
 
 const NAV: { id: ViewId; label: string; icon: typeof CheckSquare }[] = [
   { id: 'tasks', label: 'Tareas', icon: CheckSquare },
@@ -31,6 +32,7 @@ const NAV: { id: ViewId; label: string; icon: typeof CheckSquare }[] = [
   { id: 'adventure', label: 'Aventura', icon: Swords },
   { id: 'focus', label: 'Enfoque', icon: Timer },
   { id: 'calendar', label: 'Calendario', icon: CalendarDays },
+  { id: 'journal', label: 'Diario', icon: BookOpen },
   { id: 'shop', label: 'Tienda', icon: ShoppingBag },
   { id: 'pets', label: 'Mascotas', icon: PawPrint },
   { id: 'gym', label: 'Gimnasio', icon: Dumbbell },
@@ -51,6 +53,7 @@ const TITLES: Record<ViewId, { title: string; sub: string }> = {
   adventure: { title: 'Aventura', sub: 'Cada tarea que completas debilita a un jefe. Derrótalos todos y desafía al vacío.' },
   focus: { title: 'Enfoque', sub: 'Trabaja en bloques de tiempo y convierte cada minuto en experiencia.' },
   calendar: { title: 'Calendario', sub: 'Tu historial día a día: tareas, gimnasio, combate y recompensas.' },
+  journal: { title: 'Diario', sub: 'Reflexiona sobre tu día, registra tu ánimo y observa cómo evoluciona tu bienestar.' },
   shop: { title: 'Tienda', sub: 'Gasta tu oro y tus gemas en equipo, huevos, pociones y comida.' },
   pets: { title: 'Mascotas y monturas', sub: 'Incuba, alimenta y cabalga a tus compañeros.' },
   gym: { title: 'Gimnasio', sub: 'Entrena, refuerza tus zonas débiles y haz crecer cada músculo.' },
@@ -72,12 +75,16 @@ export default function App() {
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
 
   useEffect(() => {
-    const order: ViewId[] = ['tasks', 'character', 'adventure', 'focus', 'calendar', 'shop', 'pets', 'gym', 'stats', 'settings'];
+    const map: Record<string, ViewId> = {
+      '1': 'tasks', '2': 'character', '3': 'adventure', '4': 'focus', '5': 'calendar',
+      '6': 'shop', '7': 'pets', '8': 'gym', '9': 'stats', '0': 'settings', d: 'journal',
+    };
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey) return;
       const target = e.target as HTMLElement | null;
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
-      if (e.key.toLowerCase() === 'n') {
+      const key = e.key.toLowerCase();
+      if (key === 'n') {
         e.preventDefault();
         setView('tasks');
         window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
@@ -85,10 +92,10 @@ export default function App() {
         }));
         return;
       }
-      const idx = e.key === '0' ? 9 : Number(e.key) - 1;
-      if (idx >= 0 && idx < order.length) {
+      const next = map[key];
+      if (next) {
         e.preventDefault();
-        setView(order[idx]);
+        setView(next);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -178,6 +185,7 @@ export default function App() {
           {view === 'adventure' && <AdventureView />}
           {view === 'focus' && <FocusView />}
           {view === 'calendar' && <CalendarView />}
+          {view === 'journal' && <JournalView />}
           {view === 'shop' && <ShopView />}
           {view === 'pets' && <PetsView />}
           {view === 'gym' && <GymView />}

@@ -258,6 +258,16 @@ export interface FloatText {
   kind: 'xp' | 'gold' | 'damage' | 'heal' | 'mana';
 }
 
+export interface JournalEntry {
+  id: string;
+  date: string;
+  mood: number;
+  energy: number;
+  text: string;
+  tags: string[];
+  createdAt: number;
+}
+
 export interface PersistedState {
   version: number;
   profile: Profile;
@@ -270,4 +280,5 @@ export interface PersistedState {
   settings: Settings;
   gym: GymState;
   boss: BossState;
+  journal: JournalEntry[];
 }
