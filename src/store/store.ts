@@ -111,6 +111,12 @@ export function gearBonuses(inv: Inventory): Bonuses {
       });
     }
   });
+  if (inv.activePet !== null && inv.activePet !== undefined && inv.pets[inv.activePet]) {
+    total.xp += 5;
+  }
+  if (inv.activeMount && inv.mounts.includes(inv.activeMount)) {
+    total.gold += 5;
+  }
   return total;
 }
 

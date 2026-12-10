@@ -41,7 +41,12 @@ export function PetsView() {
           onClick={() => { hatch(egg, potion); sfx('hatch'); }}>🥚 Incubar</button>
       </Panel>
 
-      <Panel title="Mis mascotas" subtitle="Alimenta a tu mascota hasta 10 para desbloquear su montura.">
+      <Panel title="Mis mascotas" subtitle="Alimenta a tu mascota hasta 10 para desbloquear su montura. La mascota activa otorga +5 XP por acción.">
+        <div className="hint" style={{ marginBottom: 10 }}>
+          {inventory.activePet !== null && inventory.pets[inventory.activePet]
+            ? `Compañera activa: ${petName(inventory.pets[inventory.activePet].egg, inventory.pets[inventory.activePet].potion)} · +5 XP por acción.`
+            : 'Ninguna mascota te acompaña ahora mismo.'}
+        </div>
         {inventory.pets.length === 0 ? <div className="hint">Aún no tienes mascotas.</div> : (
           <div className="grid three">
             {inventory.pets.map((pet, index) => (
@@ -72,7 +77,7 @@ export function PetsView() {
         )}
       </Panel>
 
-      <Panel title="Monturas" subtitle="Se desbloquean al alimentar completamente una mascota de esa especie.">
+      <Panel title="Monturas" subtitle="Se desbloquean al alimentar completamente una mascota de esa especie. La montura activa otorga +5 oro por acción.">
         <div className="grid three">
           {MOUNTS.map((m) => {
             const unlocked = inventory.mounts.includes(m.id);

@@ -55,7 +55,7 @@ export function CharacterView() {
             ))}
           </div>
           <div className="hint" style={{ marginTop: 12 }}>
-            Bonos de equipo: +{bonuses.xp || 0} XP · +{bonuses.gold || 0} oro · +{bonuses.hp || 0} HP · +{bonuses.mana || 0} mana
+            Bonos activos: +{bonuses.xp || 0} XP · +{bonuses.gold || 0} oro · +{bonuses.hp || 0} HP · +{bonuses.mana || 0} mana (equipo, mascota y montura)
           </div>
           <div className="hint" style={{ marginTop: 12 }}>
             Dificultades: {(Object.keys(DIFFICULTY) as (keyof typeof DIFFICULTY)[]).map((d) => `${DIFFICULTY[d].label} ${DIFFICULTY[d].xp} XP`).join(' · ')}

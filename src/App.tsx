@@ -129,7 +129,8 @@ export default function App() {
         </div>
         <nav className="nav">
           {NAV.map(({ id, label, icon: Icon }) => (
-            <button key={id} className={`nav-item ${view === id ? 'active' : ''}`} onClick={() => setView(id)}>
+            <button key={id} className={`nav-item ${view === id ? 'active' : ''}`} onClick={() => setView(id)}
+              aria-label={label} title={label} aria-current={view === id ? 'page' : undefined}>
               <Icon size={16} /><span>{label}</span>
             </button>
           ))}

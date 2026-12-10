@@ -64,6 +64,16 @@ export function SettingsView() {
 
   return (
     <>
+      <Panel title="Guía rápida" subtitle="Todo lo esencial en cinco pasos.">
+        <ol className="guide-list">
+          <li><strong>Tareas</strong>: completa hábitos, diarias y pendientes para ganar XP, oro y dañar al jefe.</li>
+          <li><strong>Personaje y tienda</strong>: sube de nivel, equípate y compra mascotas, consumibles y objetos míticos con oro o gemas.</li>
+          <li><strong>Aventura</strong>: cada acción golpea al jefe actual; derrótalos para conseguir títulos y gemas.</li>
+          <li><strong>Gimnasio y enfoque</strong>: entrena rutinas y trabaja por bloques para ganar recompensas extra.</li>
+          <li><strong>Diario, calendario y estadísticas</strong>: revisa tu progreso y exporta un respaldo de vez en cuando.</li>
+        </ol>
+      </Panel>
+
       <Panel title="Perfil" subtitle="Tu nombre aparece en la barra lateral y en el avatar.">
         <div className="field" style={{ maxWidth: 340 }}>
           <label>Nombre del héroe</label>
