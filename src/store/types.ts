@@ -148,9 +148,16 @@ export interface Task {
   history: HistoryEntry[];
 }
 
+export interface AvatarStyle {
+  skin: string;
+  hair: string;
+  outfit: string | null;
+}
+
 export interface Profile {
   name: string;
   title: string | null;
+  avatar: AvatarStyle;
   class: ClassId;
   level: number;
   xp: number;

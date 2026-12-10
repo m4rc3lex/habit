@@ -31,6 +31,7 @@ El contenido de `dist/` es estático; puedes servirlo con cualquier servidor loc
 - **Orden personalizado**: sube y baja cualquier tarea con las flechas de su tarjeta.
 - **Modo descanso**: pausa el daño de las diarias y los ataques del jefe cuando vas a estar fuera; se activa desde Ajustes y se muestra en la barra superior.
 - **Personaje** con nivel, XP, vida, mana, oro, gemas, combo, escudo y racha de días perfectos.
+- **Avatar personalizable**: elige colores de piel, pelo y ropa; el equipo, la mascota y la montura se reflejan en el sprite.
 - **4 clases** (guerrero, mago, pícaro, clérigo) con 4 habilidades cada una.
 - **Equipo** con bonos y **tienda** ampliada: 5 rarezas (hasta mítico), equipo legendario y mítico, 9 conjuntos con bonus, 21 especies de mascota, 14 pociones de incubación, 12 comidas y más de 20 consumibles. Se compra con **oro y gemas**, con filtros por rareza, categoría, moneda, clase y «solo lo que puedo comprar».
 - **Aventura y jefes**: 10 jefes con vida, ataque diario, recompensas y bestiario; cada tarea, habilidad o sesión de gimnasio inflige daño según el XP obtenido. Al derrotarlos aparece el siguiente y, tras el último, el modo eterno con jefes infinitos.

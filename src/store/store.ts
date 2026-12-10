@@ -17,6 +17,7 @@ import { uid } from '../utils/id';
 import { makeTask } from './factory';
 import { defaults, isPersisted, normalizeState, serializeState, starterState, STATE_VERSION } from './migrations';
 import type {
+  AvatarStyle,
   BossState,
   ClassId,
   DailySnapshot,
@@ -75,6 +76,7 @@ export interface GameState extends RuntimeState {
   cancelSession: () => void;
   setClass: (id: ClassId) => void;
   setTitle: (id: string | null) => void;
+  setAvatar: (patch: Partial<AvatarStyle>) => void;
   claimChallenge: () => void;
   awardFocus: (minutes: number) => void;
   addJournalEntry: (input: { mood: number; energy: number; text: string; tags?: string[]; date?: string }) => void;
@@ -845,6 +847,10 @@ export const useGame = create<GameState>()(
       })),
 
       setTitle: (id) => set((s) => ({ profile: { ...s.profile, title: id } })),
+
+      setAvatar: (patch) => set((s) => ({
+        profile: { ...s.profile, avatar: { ...s.profile.avatar, ...patch } },
+      })),
 
       claimChallenge: () => set((s) => {
         const date = today(s.settings.cronHour);

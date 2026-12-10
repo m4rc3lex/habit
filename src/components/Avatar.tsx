@@ -45,11 +45,15 @@ export function Avatar({ size = 8 }: { size?: number }) {
   const mount = MOUNTS.find((m) => m.id === inventory.activeMount);
   const pet = inventory.activePet !== null ? inventory.pets[inventory.activePet] : null;
   const classColor = CLASSES[profile.class].color;
+  const skin = profile.avatar?.skin || '#f2c49a';
+  const hair = profile.avatar?.hair || '#3d2c22';
+  const outfit = profile.avatar?.outfit || classColor;
 
   const colorFor = (ch: string) => {
-    if (ch === 'h' && head) return '#d9b63f';
-    if (ch === 'c') return classColor;
-    if (ch === 'a') return armor ? '#9b7bff' : classColor;
+    if (ch === 'h') return head ? '#d9b63f' : hair;
+    if (ch === 's') return skin;
+    if (ch === 'c') return outfit;
+    if (ch === 'a') return armor ? '#9b7bff' : outfit;
     return PALETTE[ch];
   };
 

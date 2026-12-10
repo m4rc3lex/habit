@@ -13,6 +13,7 @@ export function defaults(): PersistedState {
     profile: {
       name: 'Héroe',
       title: 'title_novato',
+      avatar: { skin: '#f2c49a', hair: '#3d2c22', outfit: null },
       class: 'warrior',
       level: 1,
       xp: 0,
@@ -102,9 +103,15 @@ export function normalizeState(raw: any): PersistedState {
     mana: inv.manaPotions ?? 0,
     ...(inv.consumables || {}),
   };
+  const rawProfile = (raw.profile || {}) as Partial<typeof base.profile>;
+  const profile = {
+    ...base.profile,
+    ...rawProfile,
+    avatar: { ...base.profile.avatar, ...(rawProfile.avatar || {}) },
+  };
   return {
     version: STATE_VERSION,
-    profile: { ...base.profile, ...raw.profile },
+    profile,
     tasks: raw.tasks.map((t: any) => makeTask(t)),
     inventory: {
       ...base.inventory,

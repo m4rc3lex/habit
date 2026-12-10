@@ -16,6 +16,7 @@ export function CharacterView() {
   const settings = useGame((s) => s.settings);
   const setClass = useGame((s) => s.setClass);
   const setTitle = useGame((s) => s.setTitle);
+  const setAvatar = useGame((s) => s.setAvatar);
   const useSkill = useGame((s) => s.useSkill);
   const useConsumable = useGame((s) => s.useConsumable);
   const equipGear = useGame((s) => s.equipGear);
@@ -85,6 +86,27 @@ export function CharacterView() {
           </div>
         </Panel>
       </div>
+
+      <Panel title="Apariencia del avatar" subtitle="Personaliza los colores de tu héroe. Se guardan automáticamente.">
+        <div className="grid three">
+          <div className="field">
+            <label>Color de piel</label>
+            <input type="color" value={profile.avatar?.skin || '#f2c49a'} onChange={(e) => setAvatar({ skin: e.target.value })} />
+          </div>
+          <div className="field">
+            <label>Color de pelo</label>
+            <input type="color" value={profile.avatar?.hair || '#3d2c22'} onChange={(e) => setAvatar({ hair: e.target.value })} />
+          </div>
+          <div className="field">
+            <label>Color de ropa</label>
+            <input type="color" value={profile.avatar?.outfit || CLASSES[profile.class].color} onChange={(e) => setAvatar({ outfit: e.target.value })} />
+          </div>
+        </div>
+        <div className="row" style={{ marginTop: 10 }}>
+          <button className="btn small" onClick={() => setAvatar({ skin: '#f2c49a', hair: '#3d2c22', outfit: null })}>Restablecer</button>
+          <span className="hint">El color de ropa solo se ve cuando no llevas armadura equipada.</span>
+        </div>
+      </Panel>
 
       <Panel title="Títulos" subtitle={`Has desbloqueado ${unlocked.length} de ${TITLES.length}. Cada hazaña deja huella en tu leyenda.`}>
         <div className="grid three" style={{ gap: 8 }}>
