@@ -417,6 +417,26 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .journal-main { flex: 1; min-width: 0; }
 .journal-text { margin: 7px 0 0; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
 
+/* ---- Metas ---- */
+.goal-form {
+  padding: 12px 14px; margin-bottom: 16px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.goal-form-rewards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0 14px; }
+.goal-list { display: flex; flex-direction: column; gap: 12px; }
+.goal-section-label { display: flex; align-items: center; gap: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.goal-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.goal-card.claimed { opacity: 0.78; }
+.goal-top { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.goal-icon { font-size: 26px; line-height: 1; }
+.goal-main { flex: 1; min-width: 180px; }
+.goal-title { font-family: var(--font-display); font-size: 13px; }
+.goal-rewards { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 10px; color: var(--gold); white-space: nowrap; }
+.goal-actions { justify-content: space-between; }
+
 /* ---- Guía rápida ---- */
 .guide-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--muted); }
 .guide-list strong { color: var(--text); }

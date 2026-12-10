@@ -4,7 +4,9 @@ import { today } from '../utils/date';
 import { emptyGym, normalizeGym } from '../game/gym';
 import { emptyBoss, normalizeBoss } from '../game/bosses';
 
-export const STATE_VERSION = 6;
+export const STATE_VERSION = 7;
+
+const GOAL_METRICS = ['actions', 'xp', 'gym', 'focus', 'journal', 'perfect', 'boss', 'level'] as const;
 
 export function defaults(): PersistedState {
   const key = today();
@@ -58,6 +60,7 @@ export function defaults(): PersistedState {
     history: [],
     logs: [],
     quests: [],
+    goals: [],
     achievements: [],
     settings: {
       theme: 'pixel',
@@ -127,6 +130,25 @@ export function normalizeState(raw: any): PersistedState {
     history: Array.isArray(raw.history) ? raw.history : [],
     logs: Array.isArray(raw.logs) ? raw.logs : [],
     quests: Array.isArray(raw.quests) ? raw.quests : [],
+    goals: Array.isArray(raw.goals)
+      ? raw.goals
+          .filter((g: any) => g && typeof g === 'object' && typeof g.title === 'string' && g.title.trim())
+          .map((g: any) => ({
+            id: String(g.id || Math.random().toString(36).slice(2)),
+            title: String(g.title).trim(),
+            notes: typeof g.notes === 'string' ? g.notes : '',
+            metric: GOAL_METRICS.includes(g.metric) ? g.metric : 'actions',
+            target: Math.max(1, Number(g.target) || 1),
+            startDate: typeof g.startDate === 'string' ? g.startDate : today(),
+            deadline: typeof g.deadline === 'string' ? g.deadline : null,
+            baseline: Number(g.baseline) || 0,
+            claimedAt: g.claimedAt ? Number(g.claimedAt) : null,
+            rewardXp: Math.max(0, Number(g.rewardXp) || 0),
+            rewardGold: Math.max(0, Number(g.rewardGold) || 0),
+            rewardGems: Math.max(0, Number(g.rewardGems) || 0),
+            createdAt: Number(g.createdAt) || Date.now(),
+          }))
+      : [],
     achievements: Array.isArray(raw.achievements) ? raw.achievements : [],
     settings: { ...base.settings, ...(raw.settings || {}) },
     gym: normalizeGym(raw.gym),

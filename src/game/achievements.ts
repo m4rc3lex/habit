@@ -2,7 +2,7 @@ import type { PersistedState } from '../store/types';
 import { SHOP } from './shop';
 import { totalFocusMinutes } from './challenge';
 
-export type AchievementCategory = 'tareas' | 'economia' | 'personaje' | 'mascotas' | 'tienda' | 'gimnasio' | 'general';
+export type AchievementCategory = 'tareas' | 'economia' | 'personaje' | 'mascotas' | 'tienda' | 'gimnasio' | 'metas' | 'general';
 
 export interface Achievement {
   id: string;
@@ -35,6 +35,7 @@ const bossDamage = (s: PersistedState) => s.boss.totalDamage;
 const focusSessions = (s: PersistedState) => s.logs.filter((l) => l.text.startsWith('Enfoque:')).length;
 const journalEntries = (s: PersistedState) => s.journal.length;
 const journalDays = (s: PersistedState) => new Set(s.journal.map((e) => e.date)).size;
+const goalsClaimed = (s: PersistedState) => s.goals.filter((g) => g.claimedAt).length;
 
 const prog = (get: (s: PersistedState) => number, target: number) => (s: PersistedState) => ({
   current: Math.min(target, get(s)), target,
@@ -63,6 +64,12 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'challenge_3', name: 'Racha de desafíos', description: 'Completa desafíos 3 días seguidos', icon: '🔥', category: 'general', test: (s) => s.profile.bestChallengeStreak >= 3, progress: prog((s) => s.profile.bestChallengeStreak, 3) },
   { id: 'challenge_7', name: 'Semana desafiante', description: 'Completa desafíos 7 días seguidos', icon: '📅', category: 'general', test: (s) => s.profile.bestChallengeStreak >= 7, progress: prog((s) => s.profile.bestChallengeStreak, 7) },
   { id: 'challenge_30', name: 'Máquina de desafíos', description: 'Completa desafíos 30 días seguidos', icon: '🏆', category: 'general', test: (s) => s.profile.bestChallengeStreak >= 30, progress: prog((s) => s.profile.bestChallengeStreak, 30) },
+
+  // Metas
+  { id: 'goal_first', name: 'Con propósito', description: 'Crea tu primera meta a largo plazo', icon: '🎯', category: 'metas', test: (s) => s.goals.length >= 1, progress: prog((s) => s.goals.length, 1) },
+  { id: 'goal_claimed', name: 'Objetivo alcanzado', description: 'Cumple y reclama tu primera meta', icon: '🏁', category: 'metas', test: (s) => goalsClaimed(s) >= 1, progress: prog(goalsClaimed, 1) },
+  { id: 'goal_3', name: 'Soñador constante', description: 'Cumple 3 metas', icon: '🌟', category: 'metas', test: (s) => goalsClaimed(s) >= 3, progress: prog(goalsClaimed, 3) },
+  { id: 'goal_5', name: 'Arquitecto del futuro', description: 'Cumple 5 metas', icon: '🏛️', category: 'metas', test: (s) => goalsClaimed(s) >= 5, progress: prog(goalsClaimed, 5) },
 
   // Personaje
   { id: 'level_5', name: 'Aprendiz', description: 'Llega al nivel 5', icon: '⭐', category: 'personaje', test: (s) => s.profile.level >= 5, progress: prog((s) => s.profile.level, 5) },
@@ -160,4 +167,5 @@ export const CATEGORY_LABELS: Record<AchievementCategory, string> = {
   mascotas: 'Mascotas',
   tienda: 'Tienda',
   gimnasio: 'Gimnasio',
+  metas: 'Metas',
 };

@@ -12,6 +12,7 @@ import { QUEST_TEMPLATES } from '../game/quests';
 import { FOOD_VALUE, petName } from '../game/pets';
 import { bossDamage, spawnBoss } from '../game/bosses';
 import { challengeFor, challengeProgress } from '../game/challenge';
+import { goalProgress, metricInfo } from '../game/goals';
 import { addDays, diffDays, isScheduled, prettyDate, today } from '../utils/date';
 import { uid } from '../utils/id';
 import { makeTask } from './factory';
@@ -27,6 +28,8 @@ import type {
   MuscleId,
   FloatText,
   GearSlot,
+  Goal,
+  GoalMetric,
   Inventory,
   JournalEntry,
   LogEntry,
@@ -79,6 +82,18 @@ export interface GameState extends RuntimeState {
   setAvatar: (patch: Partial<AvatarStyle>) => void;
   claimChallenge: () => void;
   awardFocus: (minutes: number) => void;
+  addGoal: (input: {
+    title: string;
+    notes?: string;
+    metric: GoalMetric;
+    target: number;
+    deadline?: string | null;
+    rewardXp?: number;
+    rewardGold?: number;
+    rewardGems?: number;
+  }) => void;
+  deleteGoal: (id: string) => void;
+  claimGoal: (id: string) => void;
   addJournalEntry: (input: { mood: number; energy: number; text: string; tags?: string[]; date?: string }) => void;
   deleteJournalEntry: (id: string) => void;
   runCron: () => void;
@@ -248,6 +263,7 @@ function pickPersisted(s: PersistedState): PersistedState {
     history: s.history,
     logs: s.logs,
     quests: s.quests,
+    goals: s.goals,
     achievements: s.achievements,
     settings: s.settings,
     gym: s.gym,
@@ -967,6 +983,80 @@ export const useGame = create<GameState>()(
 
       deleteJournalEntry: (id) => set((s) => ({ journal: s.journal.filter((e) => e.id !== id) })),
 
+      addGoal: (input) => set((s) => {
+        const title = input.title.trim();
+        if (!title) return {};
+        const date = today(s.settings.cronHour);
+        const info = metricInfo(input.metric);
+        const goal: Goal = {
+          id: uid(),
+          title,
+          notes: (input.notes || '').trim(),
+          metric: input.metric,
+          target: Math.max(1, Math.round(input.target || info.preset)),
+          startDate: date,
+          deadline: input.deadline || null,
+          baseline: s.profile.level,
+          claimedAt: null,
+          rewardXp: Math.max(0, Math.round(input.rewardXp ?? 100)),
+          rewardGold: Math.max(0, Math.round(input.rewardGold ?? 50)),
+          rewardGems: Math.max(0, Math.round(input.rewardGems ?? 1)),
+          createdAt: Date.now(),
+        };
+        const goals = [goal, ...s.goals];
+        const next: PersistedState = { ...s, goals };
+        const fin = finalize(next, s);
+        return {
+          goals,
+          profile: fin.profile,
+          logs: fin.logs,
+          achievements: fin.achievements,
+          toasts: [...s.toasts, toast('🎯 Nueva meta', `${title} · ${goal.target} ${info.unit}`, 'info'), ...fin.toasts].slice(-8),
+        };
+      }),
+
+      deleteGoal: (id) => set((s) => ({ goals: s.goals.filter((g) => g.id !== id) })),
+
+      claimGoal: (id) => set((s) => {
+        const goal = s.goals.find((g) => g.id === id);
+        if (!goal || goal.claimedAt) return {};
+        const date = today(s.settings.cronHour);
+        if (goalProgress(s, goal, date) < goal.target) return {};
+        let p = applyXp(s.profile, goal.rewardXp).profile;
+        p = { ...p, gold: p.gold + goal.rewardGold, gems: p.gems + goal.rewardGems };
+        const hit = hitBoss(s.boss, p, goal.rewardXp, date);
+        p = hit.profile;
+        const goals = s.goals.map((g) => (g.id === id ? { ...g, claimedAt: Date.now() } : g));
+        const logs = addLogs(s.logs, [logEntry('xp', `Meta cumplida: ${goal.title}`, date, goal.rewardXp), ...hit.logs]);
+        const next: PersistedState = {
+          ...s,
+          profile: p,
+          goals,
+          logs,
+          boss: hit.boss,
+          history: updateSnapshot(s.history, date, {
+            xp: (s.history.find((h) => h.date === date)?.xp || 0) + goal.rewardXp,
+            hp: p.hp,
+          }),
+        };
+        const fin = finalize(next, s);
+        return {
+          profile: fin.profile,
+          goals,
+          logs: fin.logs,
+          boss: hit.boss,
+          history: next.history,
+          achievements: fin.achievements,
+          toasts: [
+            ...s.toasts,
+            toast('🎯 Meta cumplida', `${goal.title} · +${goal.rewardXp} XP, +${goal.rewardGold} oro, +${goal.rewardGems} gemas`, 'achievement'),
+            ...hit.toasts,
+            ...fin.toasts,
+          ].slice(-8),
+          floats: addFloat(addFloat(s.floats, `+${goal.rewardXp} XP`, 'xp'), `+${goal.rewardGold} oro`, 'gold'),
+        };
+      }),
+
       runCron: () => set((s) => {
         const date = today(s.settings.cronHour);
         let cursor = s.profile.lastCron;
@@ -1264,6 +1354,7 @@ export const useGame = create<GameState>()(
         history: s.history,
         logs: s.logs,
         quests: s.quests,
+        goals: s.goals,
         achievements: s.achievements,
         settings: s.settings,
         gym: s.gym,

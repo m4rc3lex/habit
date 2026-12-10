@@ -276,6 +276,25 @@ export interface JournalEntry {
   createdAt: number;
 }
 
+export type GoalMetric =
+  | 'actions' | 'xp' | 'gym' | 'focus' | 'journal' | 'perfect' | 'boss' | 'level';
+
+export interface Goal {
+  id: string;
+  title: string;
+  notes: string;
+  metric: GoalMetric;
+  target: number;
+  startDate: string;
+  deadline: string | null;
+  baseline: number;
+  claimedAt: number | null;
+  rewardXp: number;
+  rewardGold: number;
+  rewardGems: number;
+  createdAt: number;
+}
+
 export interface PersistedState {
   version: number;
   profile: Profile;
@@ -284,6 +303,7 @@ export interface PersistedState {
   history: DailySnapshot[];
   logs: LogEntry[];
   quests: Quest[];
+  goals: Goal[];
   achievements: string[];
   settings: Settings;
   gym: GymState;

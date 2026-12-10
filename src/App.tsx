@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
-  BarChart3, BookOpen, CalendarDays, CheckSquare, Dumbbell, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, Swords, Timer, User,
+  BarChart3, BookOpen, CalendarDays, CheckSquare, Dumbbell, Gem, PawPrint, Settings as SettingsIcon, ShoppingBag, Swords, Target, Timer, User,
 } from 'lucide-react';
 import { useGame } from './store/store';
 import { CLASSES, levelProgress, xpToNext } from './game/constants';
@@ -17,6 +17,7 @@ import { AdventureView } from './components/AdventureView';
 import { CalendarView } from './components/CalendarView';
 import { FocusView } from './components/FocusView';
 import { JournalView } from './components/JournalView';
+import { GoalsView } from './components/GoalsView';
 import { DailyChallengeCard } from './components/ChallengeCard';
 import { Overlays } from './components/Overlays';
 import { titleById } from './game/titles';
@@ -24,7 +25,7 @@ import { challengeFor } from './game/challenge';
 import { isScheduled, today } from './utils/date';
 import { maybeDailyReminder } from './utils/notify';
 
-type ViewId = 'tasks' | 'character' | 'adventure' | 'focus' | 'calendar' | 'journal' | 'shop' | 'pets' | 'gym' | 'stats' | 'settings';
+type ViewId = 'tasks' | 'character' | 'adventure' | 'focus' | 'calendar' | 'journal' | 'goals' | 'shop' | 'pets' | 'gym' | 'stats' | 'settings';
 
 const NAV: { id: ViewId; label: string; icon: typeof CheckSquare }[] = [
   { id: 'tasks', label: 'Tareas', icon: CheckSquare },
@@ -33,6 +34,7 @@ const NAV: { id: ViewId; label: string; icon: typeof CheckSquare }[] = [
   { id: 'focus', label: 'Enfoque', icon: Timer },
   { id: 'calendar', label: 'Calendario', icon: CalendarDays },
   { id: 'journal', label: 'Diario', icon: BookOpen },
+  { id: 'goals', label: 'Metas', icon: Target },
   { id: 'shop', label: 'Tienda', icon: ShoppingBag },
   { id: 'pets', label: 'Mascotas', icon: PawPrint },
   { id: 'gym', label: 'Gimnasio', icon: Dumbbell },
@@ -54,6 +56,7 @@ const TITLES: Record<ViewId, { title: string; sub: string }> = {
   focus: { title: 'Enfoque', sub: 'Trabaja en bloques de tiempo y convierte cada minuto en experiencia.' },
   calendar: { title: 'Calendario', sub: 'Tu historial día a día: tareas, gimnasio, combate y recompensas.' },
   journal: { title: 'Diario', sub: 'Reflexiona sobre tu día, registra tu ánimo y observa cómo evoluciona tu bienestar.' },
+  goals: { title: 'Metas', sub: 'Define objetivos a largo plazo y deja que tu actividad diaria los vaya cumpliendo.' },
   shop: { title: 'Tienda', sub: 'Gasta tu oro y tus gemas en equipo, huevos, pociones y comida.' },
   pets: { title: 'Mascotas y monturas', sub: 'Incuba, alimenta y cabalga a tus compañeros.' },
   gym: { title: 'Gimnasio', sub: 'Entrena, refuerza tus zonas débiles y haz crecer cada músculo.' },
@@ -79,7 +82,7 @@ export default function App() {
   useEffect(() => {
     const map: Record<string, ViewId> = {
       '1': 'tasks', '2': 'character', '3': 'adventure', '4': 'focus', '5': 'calendar',
-      '6': 'shop', '7': 'pets', '8': 'gym', '9': 'stats', '0': 'settings', d: 'journal',
+      '6': 'shop', '7': 'pets', '8': 'gym', '9': 'stats', '0': 'settings', d: 'journal', g: 'goals',
     };
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey) return;
@@ -189,6 +192,7 @@ export default function App() {
           {view === 'focus' && <FocusView />}
           {view === 'calendar' && <CalendarView />}
           {view === 'journal' && <JournalView />}
+          {view === 'goals' && <GoalsView />}
           {view === 'shop' && <ShopView />}
           {view === 'pets' && <PetsView />}
           {view === 'gym' && <GymView />}

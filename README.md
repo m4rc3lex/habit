@@ -40,13 +40,14 @@ El contenido de `dist/` es estático; puedes servirlo con cualquier servidor loc
 - **Enfoque (Pomodoro)**: temporizador con presets de 15/25/45/60 min, descansos, ronda actual y vinculación opcional a una tarea. Cada bloque completado otorga XP, oro, mana y daño al jefe.
 - **Calendario mensual**: actividad por día, diarias programadas y su estado, pendientes con fecha, sesiones de gimnasio y registro de eventos; navegación por meses y detalle diario.
 - **Diario de bienestar**: entradas con ánimo (1-5), energía, etiquetas y fecha; gráfica de los últimos 30 días, racha de escritura y bonus de XP por la primera entrada de cada día.
+- **Metas a largo plazo**: define objetivos medibles (tareas, XP, gimnasio, enfoque, diario, días perfectos, daño a jefes o niveles), con fecha límite, barra de progreso automática y recompensas reclamables.
 - **Buscador y añadido rápido**: filtro por texto/etiquetas en cada lista y barra para crear tareas de cualquier tipo en un clic.
 - **Mascotas y monturas**: incubar, alimentar y mostrarlas junto al avatar. La mascota activa otorga **+5 XP por acción** y la montura activa **+5 oro por acción**; incluye especies exclusivas de la tienda de gemas.
 - **Gimnasio** completo: esquema corporal frontal/posterior con 12 zonas coloreadas según su fuerza, rutinas personalizadas con ejercicios por músculo, sesiones que se completan con un clic (botón «Completar todo», sin marcar tandas), estadísticas musculares, historial y gráficas; incluye logros propios y permite vincular una rutina a una tarea.
-- **Misiones personales** y **94 logros** agrupados por categoría con barras de progreso y notificaciones.
+- **Misiones personales** y **98 logros** agrupados por categoría con barras de progreso y notificaciones.
 - **Estadísticas**: informe comparativo de 7/30 días (XP, acciones, oro, gimnasio, enfoque, daño a jefes, días activos y perfectos), resumen en vivo, gráficas de XP/vida/oro, mapa de calor, desglose de XP por etiqueta, composición de tareas y registro de eventos.
 - **Recordatorios**: notificaciones del navegador a la hora que elijas con las diarias pendientes y el desafío del día (requieren permiso y la app abierta).
-- **Atajos de teclado**: `Alt + 1…0` para cambiar de sección y `Alt + N` para añadir una tarea al instante.
+- **Atajos de teclado**: `Alt + 1…0` para cambiar de sección, `Alt + N` para añadir una tarea al instante, `Alt + D` para el diario y `Alt + G` para las metas.
 - **Instalable (PWA)**: manifiesto, iconos y service worker. Puedes instalarla como app de escritorio o móvil y abrirla sin conexión; el botón de instalación aparece en Ajustes cuando el navegador lo permite.
 - **Inmersión**: avatar pixelado, números flotantes, sonidos generados con Web Audio y overlay de subida de nivel.
 - **Robustez**: pantalla de error con descarga de respaldo y guía rápida de cinco pasos en Ajustes.
